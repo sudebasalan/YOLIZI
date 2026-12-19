@@ -2278,9 +2278,9 @@ function storyFrame(dt){
     story.look = story.look ? story.look.lerp(look, Math.min(1, dt * 5)) : look;
     camera.lookAt(story.look);
     const ahead = new THREE.Vector3().subVectors(is.p, bus.pos).dot(fwd) > -3;
-    story.mul = d < 45 && ahead ? .28 : 1.1;
+    story.mul = d < 45 && ahead ? .16 : .9;
     story.vib.push(d < 3.5 ? .35 + is.sev * 2.1 + Math.random() * .15 : .3 + Math.random() * .14); if (story.vib.length > 120) story.vib.shift();
-    if (story.step === 1 && d < 55 && ahead && story.t > 2.5){ goStep(2); $('vib').style.display = 'block'; cap('2 / 6 · Algılama', 'Kameradaki yapay zekâ çukuru buluyor, titreşim sensörü sarsıntıyı hissediyor. Görüntüdeki yüz ve plakalar cihazın içinde bulanıklaştırılıyor.'); }
+    if (story.step === 1 && d < 55 && ahead && story.t > 6){ goStep(2); $('vib').style.display = 'block'; cap('2 / 6 · Algılama', 'Kameradaki yapay zekâ çukuru buluyor, titreşim sensörü sarsıntıyı hissediyor. Görüntüdeki yüz ve plakalar cihazın içinde bulanıklaştırılıyor.'); }
     if (story.step === 2){
       drawVib();
       const sp = is.p.clone().setY(.6).project(camera);
@@ -2290,7 +2290,7 @@ function storyFrame(dt){
         $('detL').textContent = `YOLO · çukur %${Math.round(72 + is.sev * 18)}`;
       } else $('det').style.display = 'none';
       if (d < 5 && !story.observed){ story.observed = true; observe(bus, is, true); story.pk = packets[packets.length - 1] || null; if (story.pk) story.pk.speed = .32; }
-      if (story.observed && story.st > 0 && !ahead){
+      if (story.observed && story.st > 8 && !ahead){
         $('det').style.display = 'none'; goStep(3);
         $('js').innerHTML = '<b>Buluta giden tek şey bu not</b>' + esc(JSON.stringify(JSON.parse(is.last || '{}'), null, 1));
         $('js').style.display = 'block';
@@ -2306,7 +2306,7 @@ function storyFrame(dt){
     if (pk){
       const pp = pk.m.position, want = pp.clone().add(new THREE.Vector3(-26, 6, 26));
       camera.position.lerp(want, Math.min(1, dt * 3)); story.look.lerp(pp, Math.min(1, dt * 6)); camera.lookAt(story.look);
-    } else if (story.st > 1.2){
+    } else if (story.st > 7){
       $('vib').style.display = 'none'; $('js').style.display = 'none';
       webHL = is.id; webTab = 'komuta'; openWeb(false); story.web = true;
       cap('4 / 6 · Web paneli', 'Not, YOLİZİ web paneline düşüyor. Belediyedeki operatör yeni kaydı anında listede görüyor. Doğrulanınca aynı kayıt saha ekibinin telefonuna iş emri olarak gidecek.');
@@ -2316,7 +2316,7 @@ function storyFrame(dt){
   }
   if (story.step === 3.5){
     story.mul = .6;
-    if (story.st > 6.5){
+    if (story.st > 10){
       $('web').classList.add('mini');
       goStep(4);
       // aynı noktadan geçmesi için en yakın iki aracı yönlendir (gerçek geçişler, gerçek füzyon)
@@ -2333,14 +2333,14 @@ function storyFrame(dt){
     const p = Math.round(sigm(is.L) * 100);
     if (!is.conf) cap('5 / 6 · Doğrulama', `Tek bir görüntüye güvenmiyoruz. Aynı noktadan geçen her araç bir oy veriyor. Şu an ${is.passes}. geçiş, var olma olasılığı %${p}. Eşik %${Math.round(P.thr * 100)}.`);
     else if (!story.confT){ story.confT = story.st; cap('5 / 6 · Doğrulama', `${is.passes} geçişte doğrulandı (%${p}). Öncelik puanı hesaplandı ve iş emri onarım ekibine gönderildi.`); }
-    if ((story.confT && story.st - story.confT > 3.5) || story.st > 26){ goStep(5); document.body.classList.remove('story'); $('js').style.display = 'none'; if (story.web){ closeWeb(); story.web = false; } cap('6 / 6 · Bütün', 'Bütün filo aynı işi yapıyor. Parlayan her yol son iki saatte taranmış bir sokak, her ışık sütunu bir sorun. Belediye hepsini tek ekranda görüyor.'); }
+    if ((story.confT && story.st - story.confT > 6.5) || story.st > 30){ goStep(5); document.body.classList.remove('story'); $('js').style.display = 'none'; if (story.web){ closeWeb(); story.web = false; } cap('6 / 6 · Bütün', 'Bütün filo aynı işi yapıyor. Parlayan her yol son iki saatte taranmış bir sokak, her ışık sütunu bir sorun. Belediye hepsini tek ekranda görüyor.'); }
     return;
   }
   if (story.step === 5){
     story.mul = 1.5;
     const want = CAM_END.clone().multiplyScalar(.85);
     camera.position.lerp(want, Math.min(1, dt * 1.1)); story.look.lerp(new THREE.Vector3(0, 0, 0), Math.min(1, dt * 1.5)); camera.lookAt(story.look);
-    if (story.st > 7) endStory();
+    if (story.st > 11) endStory();
   }
 }
 
