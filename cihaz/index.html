@@ -66,9 +66,16 @@
     <div class="kv">
       <span>Cihaz</span><b id="kvDev">-</b>
       <span>Oda kodu</span><b id="kvOda">-</b>
+      <span>Eşleşen araç</span><b id="kvArac">-</b>
       <span>Konum</span><b id="kvGps">bekleniyor</b>
       <span>Gönderilen</span><b id="kvSent">0 olay · 0 B</b>
     </div>
+  </div>
+
+  <div class="card">
+    <h3>Diğer sorunlar</h3>
+    <div class="grid2" id="manual"><button data-t="garbage">🗑️ Taşan çöp</button><button data-t="lamp">💡 Bozuk lamba</button><button data-t="line">〰️ Silik çizgi</button><button data-t="sign">⚠️ Hasarlı tabela</button></div>
+    <p class="note" style="margin:8px 0 0">Kamera modeli şimdilik yalnızca çukuru tanıyor. Bu dört tür için model eğitilmedi, demoda düğmeyle gönderilir ve mesajda <b>kaynak: elle</b> yazar.</p>
   </div>
 
   <div class="card"><h3>Gönderilenler</h3><div id="log"><div>Henüz olay yok.</div></div></div>
@@ -78,6 +85,7 @@
     <details><summary>Ayarlar</summary>
       <div style="display:grid;gap:10px;margin-top:10px">
         <div class="grid2"><label>Oda kodu<input type="text" id="oda" inputmode="numeric"></label><label>Cihaz adı<input type="text" id="dev"></label></div>
+        <label>Eşleşen araç (simülasyondaki)<input type="text" id="arac" placeholder="otobus-40"></label>
         <label>MQTT sunucusu (WebSocket)<input type="text" id="broker"></label>
         <label>Kamera eşiği <b id="cThrV"></b><input type="range" id="cThr" min="0.2" max="0.9" step="0.05"></label>
         <label>Sarsıntı eşiği (g) <b id="vThrV"></b><input type="range" id="vThr" min="0.2" max="2" step="0.05"></label>
@@ -96,18 +104,19 @@ const cfg = {
   oda: Q.get('oda') || LS('oda', String(1000 + Math.floor(Math.random() * 9000))),
   dev: Q.get('cihaz') || LS('dev', 'telefon-' + Math.random().toString(36).slice(2, 6)),
   broker: Q.get('broker') || LS('broker', 'wss://broker.hivemq.com:8884/mqtt'),
+  arac: Q.get('arac') || LS('arac', 'otobus-40'),
   cThr: +LS('cThr', .45), vThr: +LS('vThr', .7)
 };
 const BB = {w: 30.322, e: 30.442, s: 40.736, n: 40.792};              // 3D şehrin kapsadığı alan
 const FALLBACK = {lat: 40.74215, lon: 30.33080};                       // SAÜ Esentepe (etkinlik yeri)
 const MODEL_URL = Q.get('model') || 'model/cukur.onnx';
 const IMG = 320;
-function fillCfg(){ $('oda').value = cfg.oda; $('dev').value = cfg.dev; $('broker').value = cfg.broker; $('cThr').value = cfg.cThr; $('vThr').value = cfg.vThr; $('cThrV').textContent = '%' + Math.round(cfg.cThr * 100); $('vThrV').textContent = cfg.vThr.toFixed(2); $('kvDev').textContent = cfg.dev; $('kvOda').textContent = cfg.oda; }
+function fillCfg(){ $('oda').value = cfg.oda; $('dev').value = cfg.dev; $('broker').value = cfg.broker; $('cThr').value = cfg.cThr; $('vThr').value = cfg.vThr; $('cThrV').textContent = '%' + Math.round(cfg.cThr * 100); $('vThrV').textContent = cfg.vThr.toFixed(2); $('kvDev').textContent = cfg.dev; $('kvOda').textContent = cfg.oda; $('arac').value = cfg.arac; $('kvArac').textContent = cfg.arac || 'yok (GPS konumu kullanılır)'; }
 fillCfg();
 $('cThr').oninput = e => { cfg.cThr = +e.target.value; fillCfg(); };
 $('vThr').oninput = e => { cfg.vThr = +e.target.value; fillCfg(); };
-$('save').onclick = () => { cfg.oda = $('oda').value.trim() || cfg.oda; cfg.dev = $('dev').value.trim() || cfg.dev; cfg.broker = $('broker').value.trim(); for (const k of ['oda', 'dev', 'broker', 'cThr', 'vThr']) localStorage.setItem('yolizi-cihaz-' + k, cfg[k]); fillCfg(); connectMqtt(); };
-for (const k of ['oda', 'dev']) localStorage.setItem('yolizi-cihaz-' + k, cfg[k]);
+$('save').onclick = () => { cfg.oda = $('oda').value.trim() || cfg.oda; cfg.dev = $('dev').value.trim() || cfg.dev; cfg.broker = $('broker').value.trim(); cfg.arac = $('arac').value.trim().toLowerCase().replace(/\s+/g, '-'); for (const k of ['oda', 'dev', 'broker', 'arac', 'cThr', 'vThr']) localStorage.setItem('yolizi-cihaz-' + k, cfg[k]); fillCfg(); connectMqtt(); };
+for (const k of ['oda', 'dev', 'arac']) localStorage.setItem('yolizi-cihaz-' + k, cfg[k]);
 
 function log(t, cls = ''){ const l = $('log'); if (l.firstChild && l.firstChild.textContent === 'Henüz olay yok.') l.innerHTML = ''; const d = document.createElement('div'); d.className = cls; d.textContent = new Date().toLocaleTimeString('tr-TR') + ' · ' + t; l.prepend(d); while (l.children.length > 8) l.lastChild.remove(); }
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -263,14 +272,19 @@ async function flush(){
   const p = pending; pending = null; lastSend = performance.now(); camStreak = 0;
   const pc = p.cam || 0, pv = p.vib ? .55 : 0, guven = 1 - (1 - pc) * (1 - pv);
   const kaynak = p.cam && p.vib ? 'kamera+titresim' : p.cam ? 'kamera' : 'titresim';
+  return publish('pothole', kaynak, guven, p.cam, p.vib);
+}
+const TUR = {pothole: 'Çukur', garbage: 'Taşan çöp', lamp: 'Bozuk lamba', line: 'Silik çizgi', sign: 'Hasarlı tabela'};
+document.getElementById('manual').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) publish(b.dataset.t, 'elle', .9, null, null); });
+async function publish(tur, kaynak, guven, camC, vibG){
   const L = where();
-  const msg = {cihaz: cfg.dev, tur: 'pothole', olay: 'tespit', kaynak, konum: [+L.lat.toFixed(6), +L.lon.toFixed(6)], konum_kaynak: L.src, ...(L.acc ? {konum_hassasiyet_m: L.acc} : {}),
-    guven: +guven.toFixed(2), kamera_guven: p.cam ? +p.cam.toFixed(2) : null, titresim_g: p.vib ? +p.vib.toFixed(2) : null, zaman: new Date().toISOString(), sayac: ++sayac};
+  const msg = {cihaz: cfg.dev, ...(cfg.arac ? {arac: cfg.arac} : {}), tur, olay: 'tespit', kaynak, konum: [+L.lat.toFixed(6), +L.lon.toFixed(6)], konum_kaynak: L.src, ...(L.acc ? {konum_hassasiyet_m: L.acc} : {}),
+    guven: +guven.toFixed(2), kamera_guven: camC ? +camC.toFixed(2) : null, titresim_g: vibG ? +vibG.toFixed(2) : null, zaman: new Date().toISOString(), sayac: ++sayac};
   localStorage.setItem('yolizi-cihaz-sayac', sayac);
   msg.imza = await sign(JSON.stringify(msg));
   const txt = JSON.stringify(msg), topic = `yolizi/${cfg.oda}/${cfg.dev}/olay`;
   $('last').textContent = topic + '\n' + JSON.stringify(msg, null, 1);
-  const name = {kamera: 'Kamera çukur gördü', titresim: 'Sarsıntı hissedildi', 'kamera+titresim': 'Kamera ve sarsıntı birlikte'}[kaynak];
+  const name = {kamera: 'Kamera çukur gördü', titresim: 'Sarsıntı hissedildi', 'kamera+titresim': 'Kamera ve sarsıntı birlikte', elle: TUR[tur] + ' (düğmeyle)'}[kaynak];
   if (client && client.connected){ client.publish(topic, txt, {qos: 1}); sent++; bytes += txt.length; log(`${name} · %${Math.round(guven * 100)} · ${txt.length} B gönderildi`, 'ok'); }
   else log(`${name} · %${Math.round(guven * 100)} · bağlantı yok, gönderilemedi`, 'bad');
   $('kvSent').textContent = `${sent} olay · ${bytes} B`;

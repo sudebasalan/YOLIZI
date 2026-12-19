@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .lvR{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}.lvR span:first-child{color:var(--mut)}.lvP{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(127,127,127,.15);max-width:60%;text-align:right}.lvP.ok{color:#1f9a62;background:rgba(61,220,151,.15)}.lvP.am{color:#c77a10;background:rgba(255,179,71,.15)}.lvP.bad{color:#d23b57;background:rgba(255,77,109,.12)}
 #lvQR{margin-top:8px;text-align:center;font-size:11px}#lvQR svg{width:150px;height:150px;background:#fff;border-radius:8px}#lvQR a{word-break:break-all;color:var(--acc)}.lvL{font-size:12px;margin:6px 0 0;color:var(--mut)}
 #live details{margin-top:6px;font-size:12px}#live input{width:100%;margin-top:6px;font:inherit;padding:7px 8px;border-radius:8px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit}#live details button{margin-top:6px;width:100%}
-.vt.live{background:#1d2330!important;color:#3ddc97;border:1px solid #3ddc97}.vt.live.off{opacity:.45}
+.vt.paired{box-shadow:0 0 0 2px #3ddc97,0 0 14px #3ddc97}.vt.live{background:#1d2330!important;color:#3ddc97;border:1px solid #3ddc97}.vt.live.off{opacity:.45}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
 .seg button{padding:6px 4px;font-size:13px}
 button.on{background:rgba(var(--acr),.2)!important;border-color:var(--cy)!important}
@@ -376,6 +376,7 @@ body.night .it.conf{background:#2a2214}body.night .it.crit{background:#2b1218;co
   <h3>Canlı cihaz (gerçek telefon)</h3>
   <div id="live">
     <div class="lvR"><span>Oda kodu</span><b id="lvOda">-</b><span id="lvSt" class="lvP">kapalı</span></div>
+    <div class="lvR"><span>Eşleşen araç</span><input id="lvArac" style="margin:0;flex:1;max-width:140px" placeholder="otobus-40"></div>
     <button id="lvGo" class="lvBtn">Telefonu bağla</button>
     <div id="lvQR" style="display:none"></div>
     <p class="lvL" id="lvLast"></p>
@@ -2347,13 +2348,13 @@ function storyFrame(dt){
 // Telefon sayfası (cihaz/) çukuru kamerayla ya da titreşimle bulur, imzalı JSON'u MQTT'ye yollar.
 // Burası aynı odaya abone olur, imzayı ve sayaç sırasını doğrular, olayı gerçek koordinatıyla şehre işler.
 const LIVE = {oda: localStorage.getItem('yolizi-oda') || String(1000 + Math.floor(Math.random() * 9000)), broker: localStorage.getItem('yolizi-broker') || 'wss://broker.hivemq.com:8884/mqtt',
-  url: localStorage.getItem('yolizi-cihaz-url') || (location.protocol === 'https:' && !/claude|anthropic/.test(location.host) ? new URL('cihaz/', location.href).href : ''), client: null, devs: new Map(), n: 0};
+  url: localStorage.getItem('yolizi-cihaz-url') || (location.protocol === 'https:' && !/claude|anthropic/.test(location.host) ? new URL('cihaz/', location.href).href : ''), client: null, devs: new Map(), n: 0, arac: localStorage.getItem('yolizi-arac') || 'otobus-40'};
 localStorage.setItem('yolizi-oda', LIVE.oda);
 const lvLoad = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 function lvStatus(t, cls){ const el = $('lvSt'); el.textContent = t; el.className = 'lvP ' + (cls || ''); }
 async function lvQR(){
   const box = $('lvQR'); if (!LIVE.url){ box.innerHTML = '<p>Telefon sayfasının adresini Ayarlar\'a yaz, karekod burada çıksın.</p>'; return; }
-  const link = LIVE.url + (LIVE.url.includes('?') ? '&' : '?') + 'oda=' + LIVE.oda + '&broker=' + encodeURIComponent(LIVE.broker);
+  const link = LIVE.url + (LIVE.url.includes('?') ? '&' : '?') + 'oda=' + LIVE.oda + (LIVE.arac ? '&arac=' + encodeURIComponent(LIVE.arac) : '') + (/hivemq/.test(LIVE.broker) ? '' : '&broker=' + encodeURIComponent(LIVE.broker));
   try { if (!window.qrcode) await lvLoad('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'); const q = qrcode(0, 'M'); q.addData(link); q.make(); box.innerHTML = q.createSvgTag({cellSize: 3, margin: 2}) + `<p>Telefonla okut ya da aç:<br><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>`; }
   catch (e) { box.innerHTML = `<p><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>`; }
 }
@@ -2363,6 +2364,8 @@ async function hmac16(text){
   return [...new Uint8Array(s)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function liveConnect(){
+  LIVE.arac = $('lvArac').value.trim().toLowerCase().replace(/\s+/g, '-'); localStorage.setItem('yolizi-arac', LIVE.arac); $('lvArac').value = LIVE.arac;
+  if (LIVE.arac){ const v = liveVehicle(LIVE.arac); if (v){ S.follow = v; S.followZoom = true; fly = null; } }
   $('lvOda').textContent = LIVE.oda; $('lvQR').style.display = 'block'; lvQR();
   lvStatus('bağlanıyor…', 'am');
   try {
@@ -2393,6 +2396,26 @@ function liveDev(id, ll){
   lvStatus(`${LIVE.devs.size} gerçek cihaz bağlı`, 'ok');
   return d;
 }
+function liveVehicle(arac){
+  if (!arac) return null;
+  let v = S.vehicles.find(x => x.id === arac);
+  if (!v){
+    const type = /^cop|^kamyon/.test(arac) ? 'truck' : /^zab/.test(arac) ? 'zab' : /^ekip/.test(arac) ? 'crew' : 'bus';
+    v = addVehicle(type, pick(nodes.filter(n => adj[n.id].length)).id); v.id = arac; renderFleet();
+  }
+  if (!v.live){ v.live = true; v.tag.element.innerHTML = `📱 ${esc(VT[v.type].ad)} <em>${esc(arac.split('-').pop())}</em> · CANLI`; v.tag.element.classList.add('paired'); }
+  return v;
+}
+function aheadOf(v, dist){
+  if (v.path.length < 3) plan(v);
+  let prev = v.pos.clone(), acc = 0, pn = v.node;
+  for (const nx of v.path){
+    const e = edgeBetween(pn, nx), tgt = nodes[nx].p, seg = prev.distanceTo(tgt);
+    if (e && seg > 0 && acc + seg >= dist){ const q = prev.clone().lerp(tgt, (dist - acc) / seg); const t = clamp(_v.subVectors(q, nodes[e.a].p).dot(e.dir) / e.len, .06, .94); return {e, t, p: roadPoint(e, t), d: 0}; }
+    acc += seg; prev = tgt.clone(); pn = nx;
+  }
+  return null;
+}
 async function liveMsg(topic, txt){
   const parts = topic.split('/'), id = parts[2], kind = parts[3];
   let m; try { m = JSON.parse(txt); } catch (e) { return; }
@@ -2409,28 +2432,43 @@ async function liveMsg(topic, txt){
   }
   const d = liveDev(id, m.konum);
   d.last = m.sayac; d.n++; LIVE.n++;
-  const p = toXZ(m.konum[0], m.konum[1]), hit = nearestRoad(p);
-  let is = S.issues.find(i => i.type === 'pothole' && i.exists && i.p.distanceTo(hit.p) < 9);
-  const fresh = !is;
-  if (fresh){ is = addIssue('pothole', hit, {sev: clamp((m.titresim_g || .6) / 2.4, .25, .9)}); is.known = true; is.L = Math.log(.25 / .75); is.firstSeen = S.t; is.beacon.visible = true; }
+  const type = ISS[m.tur] ? m.tur : 'pothole';
+  const veh = liveVehicle(m.arac || LIVE.arac);
+  // eşleşen araç varsa: sorun o aracın önüne düşer (aracın kamerası görmüş gibi); yoksa telefonun GPS konumuna
+  let hit = veh ? aheadOf(veh, 14) : null;
+  if (!hit){ const p = veh ? veh.pos.clone() : toXZ(m.konum[0], m.konum[1]); hit = nearestRoad(p); }
+  let is = S.issues.find(i => i.type === type && i.exists && i.status !== 'fix' && i.p.distanceTo(hit.p) < 9);
+  if (!is){
+    if (type === 'garbage'){
+      const c = addContainer(hit.e, hit.t, 1, false); c.fill = 1.05; c.ovfStart = S.t; c.pile.visible = true;
+      is = addIssue('garbage', {e: hit.e, t: hit.t}, {container: c});
+    } else if (type === 'lamp'){
+      let best = null; for (const l of lamps){ if (l.broken) continue; const dd = l.p.distanceTo(hit.p); if (!best || dd < best.d) best = {l, d: dd}; }
+      is = best ? addIssue('lamp', {e: best.l.e, t: best.l.t}, {lamp: best.l}) : addIssue('sign', hit);
+    } else is = addIssue(type, hit, {sev: type === 'pothole' ? clamp((m.titresim_g || .6) / 2.4, .25, .9) : .5});
+    is.known = true; is.L = Math.log(.25 / .75); is.firstSeen = S.t; is.beacon.visible = true;
+  }
   const c = clamp(m.guven || .5, .05, .97);
-  is.L = clamp(is.L + Math.log(c / (1 - c)) + Math.log(.85 / .15) * .5, -6, 9); is.passes++; is.seen++; is.live = id;
+  is.L = clamp(is.L + Math.log(c / (1 - c)) + Math.log(.85 / .15) * .5, -6, 9); is.passes++; is.seen++; is.live = d.id + (veh ? ' → ' + veh.id : '');
   if (m.titresim_g) is.vib = m.titresim_g;
   (is.hl ||= []).push([S.t, 1, sigm(is.L)]); if (is.hl.length > 30) is.hl.shift();
   S.lastJson = txt; is.last = txt;
-  packet(d.pos, 0x3ddc97, true); beam(d.pos, is.p, 0x3ddc97); burst(is.p, 0x3ddc97, .7, 1.6);
-  bubble(is, `📱 ${id} · ${m.kaynak} · %${Math.round(sigm(is.L) * 100)}`, true);
+  const from = veh ? veh.mesh.position : d.pos;
+  if (veh){ S.pass.set(veh.id + '|' + is.id, S.t); veh.events++; veh.bytes = (veh.bytes || 0) + txt.length; veh.lastMsg = S.t; d.g.visible = false; }
+  packet(from, 0x3ddc97, true); beam(veh ? veh.pos : d.pos, is.p, 0x3ddc97); burst(is.p, 0x3ddc97, .7, 1.6);
+  bubble(is, `${veh ? veh.id + ' gördü' : '📱 ' + id} · CANLI · %${Math.round(sigm(is.L) * 100)}`, true);
   evaluate(is);
-  const src = {kamera: 'kamera', titresim: 'titreşim', 'kamera+titresim': 'kamera + titreşim'}[m.kaynak] || m.kaynak;
-  feed(`yolizi/${LIVE.oda}/${id}/olay  CANLI · imza doğru · ${src} · %${Math.round(c * 100)} · ${txt.length} B`, 'ok');
-  toast(`Gerçek telefondan çukur: ${src}, %${Math.round(c * 100)}${m.konum_kaynak === 'gps' ? ' · GPS konumu' : ' · varsayılan konum'}`);
-  $('lvLast').textContent = `${id} · ${src} · %${Math.round(c * 100)} · ${m.konum[0].toFixed(5)}, ${m.konum[1].toFixed(5)}`;
-  if (!story.on){ S.follow = null; focusOn(is.p); select('issue', is); }
+  const src = {kamera: 'kamera', titresim: 'titreşim', 'kamera+titresim': 'kamera + titreşim', elle: 'düğmeyle'}[m.kaynak] || m.kaynak;
+  const what = SHORT[type].toLowerCase();
+  feed(`yolizi/sakarya/${veh ? veh.id : id}/olay  CANLI · ${what} · ${src} · imza doğru · %${Math.round(c * 100)} · ${txt.length} B`, 'ok');
+  toast(veh ? `${veh.id} (gerçek telefon) ${what} gördü: ${src}, %${Math.round(c * 100)}` : `Gerçek telefondan ${what}: ${src}, %${Math.round(c * 100)}`);
+  $('lvLast').textContent = `${veh ? veh.id : id} · ${what} · ${src} · %${Math.round(c * 100)}`;
+  if (!story.on){ fly = null; if (veh){ S.follow = veh; S.followZoom = true; } else { S.follow = null; focusOn(is.p); } select('issue', is); }
 }
 function liveStep(time){ for (const d of LIVE.devs.values()){ const k = (time * .8) % 1; d.ring.scale.setScalar(1 + k * 1.5); d.ring.material.opacity = .8 * (1 - k); d.tag.element.classList.toggle('off', performance.now() - d.seen > 25000); } }
 $('lvGo').onclick = liveConnect;
 $('lvSave').onclick = () => { LIVE.url = $('lvUrl').value.trim(); LIVE.broker = $('lvBroker').value.trim() || LIVE.broker; localStorage.setItem('yolizi-cihaz-url', LIVE.url); localStorage.setItem('yolizi-broker', LIVE.broker); liveConnect(); };
-$('lvUrl').value = LIVE.url; $('lvBroker').value = LIVE.broker; $('lvOda').textContent = LIVE.oda;
+$('lvUrl').value = LIVE.url; $('lvBroker').value = LIVE.broker; $('lvOda').textContent = LIVE.oda; $('lvArac').value = LIVE.arac;
 
 /* ---------- gölge kamerası bakılan yeri izler (büyük şehirde net gölge) ---------- */
 const SUN_OFF = sun.position.clone(); scene.add(sun.target);
