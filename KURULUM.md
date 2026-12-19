@@ -35,6 +35,9 @@ Telefonda kamera ve sensörler yalnızca **https** adresinde açılır. En kolay
 ## Rapor için kaynak ve lisans beyanı
 
 - Çukur veri seti: jaygala24/pothole-detection, 1.243 görüntü, MIT lisansı.
+- Taşan çöp veri seti: Garbage Bin Status (GBS), Liwen Yang, Zenodo, DOI 10.5281/zenodo.14711706, CC BY 4.0. "overflow" etiketli 1.300 ve yalnız normal konteyner içeren 400 görüntü kullanıldı (atıf zorunlu).
+- Model iki sınıflıdır: çukur ve taşan çöp. Silik yol çizgisi yapay zekâ modeli değildir: telefonda kural tabanlı görüntü işleme ile çizgi kontrastı ölçülür (şerit parlaklığı / asfalt parlaklığı). Açık bir silik çizgi veri setine (RDD2020) bu ortamdan erişilemedi; raporda bu sınır açıkça yazılmalı.
+- Otobüs hatları: Sakarya Büyükşehir Belediyesi ulaşım verisi (ulasim.sakarya.bel.tr sayfasının kullandığı herkese açık uç noktalar), 19 Aralık 2026'da çekildi. Simülasyonda 18 merkez hattı, haritadaki kısımlarıyla kullanılır. Ham veri depoda `hat-verisi` dalında.
 - Model mimarisi ve eğitim aracı: Ultralytics YOLOv8n, AGPL-3.0 lisansı. Eğitilen model de bu lisansla açık kaynak paylaşılmalıdır.
 - Tarayıcıda çalıştırma: ONNX Runtime Web (MIT). Yüz algılama: MediaPipe (Apache-2.0). MQTT istemcisi: mqtt.js (MIT).
 - Harita verisi: Overture Maps / OpenStreetMap katkıcıları (ODbL).
