@@ -1,0 +1,1026 @@
+[
+ {
+  "lineId": 10,
+  "lineNumber": "9B",
+  "lineName": "ORTA GARAJ - MALTEPE",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_9B.json",
+  "routes": [
+   {
+    "name": "9B MALTEPE OFİS GARAJ RİNG",
+    "rawPoints": 694,
+    "points": 159,
+    "stops": 39,
+    "km": 14.56
+   }
+  ]
+ },
+ {
+  "lineId": 100,
+  "lineNumber": "28B",
+  "lineName": "Y. TERMİNAL - SERDİVAN - K. TERMİNAL",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_28B.json",
+  "routes": [
+   {
+    "name": "YENİ TERMİNAL - SERDİVAN - KUZEY TERMİNAL_RİNG",
+    "rawPoints": 620,
+    "points": 188,
+    "stops": 69,
+    "km": 23.83
+   }
+  ]
+ },
+ {
+  "lineId": 102,
+  "lineNumber": "18S",
+  "lineName": "DEMOKRASİ MEYDANI - KÖPRÜBAŞI",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_18S.json",
+  "routes": [
+   {
+    "name": "DEMOKRASİ MEYDANI - KÖPRÜBAŞI",
+    "rawPoints": 274,
+    "points": 101,
+    "stops": 10,
+    "km": 9.58
+   },
+   {
+    "name": "DEMOKRASİ MEYDANI - KÖPRÜBAŞI",
+    "rawPoints": 221,
+    "points": 83,
+    "stops": 23,
+    "km": 8.83
+   }
+  ]
+ },
+ {
+  "lineId": 11,
+  "lineNumber": "11",
+  "lineName": "SGM-SAKARYAPARK",
+  "passesCenter": [],
+  "file": "compact/hat_11.json",
+  "routes": [
+   {
+    "name": "11 SGM-SAKARYAPARK",
+    "rawPoints": 350,
+    "points": 74,
+    "stops": 18,
+    "km": 8.26
+   },
+   {
+    "name": "11 SAKARYAPARK-SGM",
+    "rawPoints": 383,
+    "points": 82,
+    "stops": 17,
+    "km": 8.36
+   }
+  ]
+ },
+ {
+  "lineId": 12,
+  "lineNumber": "12",
+  "lineName": "YAZLIK - KAMPÜS - ESENTEPE",
+  "passesCenter": [
+   "serdivan"
+  ],
+  "file": "compact/hat_12.json",
+  "routes": [
+   {
+    "name": "ESENTEPE - KAMPÜS - YAZLIK",
+    "rawPoints": 838,
+    "points": 183,
+    "stops": 37,
+    "km": 17.48
+   },
+   {
+    "name": "YAZLIK - KAMPÜS - ESENTEPE",
+    "rawPoints": 1009,
+    "points": 211,
+    "stops": 51,
+    "km": 19.99
+   }
+  ]
+ },
+ {
+  "lineId": 13,
+  "lineNumber": "12AR",
+  "lineName": "ESENTEPE - SEAH - O. GARAJ",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_12AR.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - ARAŞTIRMA HAST. -  ESENTEPE",
+    "rawPoints": 748,
+    "points": 177,
+    "stops": 27,
+    "km": 20.8
+   },
+   {
+    "name": "ESENTEPE - ARAŞTIRMA HAST.- ORTA GARAJ",
+    "rawPoints": 382,
+    "points": 70,
+    "stops": 20,
+    "km": 12.57
+   }
+  ]
+ },
+ {
+  "lineId": 14,
+  "lineNumber": "14",
+  "lineName": "ORTA GARAJ - LOJMANLAR - YAZLIK",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_14.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - LOJMANLAR - YAZLIK_RİNG",
+    "rawPoints": 1230,
+    "points": 234,
+    "stops": 94,
+    "km": 27.57
+   }
+  ]
+ },
+ {
+  "lineId": 15,
+  "lineNumber": "15",
+  "lineName": "ATATÜRK STADYUMU - KAMPÜS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_15.json",
+  "routes": [
+   {
+    "name": "KAMPÜS - YENİ SAKARYA ATATÜRK STADYUMU",
+    "rawPoints": 733,
+    "points": 140,
+    "stops": 46,
+    "km": 15.9
+   },
+   {
+    "name": "YENİ SAKARYA ATATÜRK STADYUMU -  KAMPÜS",
+    "rawPoints": 637,
+    "points": 120,
+    "stops": 52,
+    "km": 15.68
+   }
+  ]
+ },
+ {
+  "lineId": 16,
+  "lineNumber": "17",
+  "lineName": "GÜNEŞLER - ADATIP - ŞİMŞEK EVLER",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_17.json",
+  "routes": [
+   {
+    "name": "GÜNEŞLER - ADATIP HAST. - ŞİMŞEK EVLER",
+    "rawPoints": 559,
+    "points": 142,
+    "stops": 41,
+    "km": 14.52
+   },
+   {
+    "name": "ŞİMŞEK EVLER - ADATIP - GÜNEŞLER",
+    "rawPoints": 568,
+    "points": 127,
+    "stops": 50,
+    "km": 12.09
+   }
+  ]
+ },
+ {
+  "lineId": 17,
+  "lineNumber": "18",
+  "lineName": "ZİRAİ ALETLER - ADATIP - YILDIZ",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_18.json",
+  "routes": [
+   {
+    "name": "ZİRAİ ALET. SAN. - ADATIP HAST. - YILDIZ",
+    "rawPoints": 346,
+    "points": 95,
+    "stops": 43,
+    "km": 12.08
+   },
+   {
+    "name": "YILDIZ - ADATIP HAST. - ZİRAİ ALET. SAN. ",
+    "rawPoints": 447,
+    "points": 99,
+    "stops": 32,
+    "km": 12.23
+   }
+  ]
+ },
+ {
+  "lineId": 18,
+  "lineNumber": "19S",
+  "lineName": "ORTA GARAJ - ÇARK - SİVRİTEPE",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_19S.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - ÇARK - SİVRİTEPE_RİNG",
+    "rawPoints": 1036,
+    "points": 226,
+    "stops": 59,
+    "km": 21.12
+   }
+  ]
+ },
+ {
+  "lineId": 19,
+  "lineNumber": "19K",
+  "lineName": "SAKARYAPARK - KAMPÜS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_19K.json",
+  "routes": [
+   {
+    "name": "KAMPÜS - HACIOĞLU - SAKARYA PARK",
+    "rawPoints": 685,
+    "points": 187,
+    "stops": 73,
+    "km": 24.11
+   },
+   {
+    "name": "SAKARYA PARK -  HACIOĞLU -  KAMPÜS",
+    "rawPoints": 677,
+    "points": 195,
+    "stops": 77,
+    "km": 23.59
+   }
+  ]
+ },
+ {
+  "lineId": 2,
+  "lineNumber": "1",
+  "lineName": "SAKARYAPARK - KÜPÇÜLER - K. TERMİNAL",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_1.json",
+  "routes": [
+   {
+    "name": "K.TERMİNAL - KÜPÇÜLER - SAKARYA PARK",
+    "rawPoints": 526,
+    "points": 95,
+    "stops": 38,
+    "km": 11.68
+   },
+   {
+    "name": "SAKARYA PARK - KÜPÇÜLER -  K.TERMİNAL",
+    "rawPoints": 335,
+    "points": 87,
+    "stops": 39,
+    "km": 10.58
+   }
+  ]
+ },
+ {
+  "lineId": 20,
+  "lineNumber": "20",
+  "lineName": "O.GARAJ - ALTINOVA - OTUZİKİEVLER - KAMPÜS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_20.json",
+  "routes": [
+   {
+    "name": "20 ORTA GARAJ - ALTINOVA - 32EVLER",
+    "rawPoints": 734,
+    "points": 231,
+    "stops": 78,
+    "km": 24.15
+   }
+  ]
+ },
+ {
+  "lineId": 21,
+  "lineNumber": "20A",
+  "lineName": "SERDİVAN AVM- BEŞKÖPRÜ-KAMPÜS",
+  "passesCenter": [
+   "serdivan"
+  ],
+  "file": "compact/hat_20A.json",
+  "routes": [
+   {
+    "name": "20/A SERDİVAN AVM - BEŞKÖPRÜ - KAMPÜS",
+    "rawPoints": 374,
+    "points": 112,
+    "stops": 30,
+    "km": 11.45
+   },
+   {
+    "name": "20/A SERDİVAN AVM - BEŞKÖPRÜ - KAMPÜS",
+    "rawPoints": 308,
+    "points": 120,
+    "stops": 42,
+    "km": 12.48
+   }
+  ]
+ },
+ {
+  "lineId": 22,
+  "lineNumber": "21C",
+  "lineName": "DEMOKRASİ MEYDANI- S. ZAİM BLV - KARAMAN",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_21C.json",
+  "routes": [
+   {
+    "name": "DEMOKRASİ MEYDANI - S.ZAİM BULVARI - KARAMAN_RİNG",
+    "rawPoints": 1261,
+    "points": 216,
+    "stops": 84,
+    "km": 32.76
+   }
+  ]
+ },
+ {
+  "lineId": 23,
+  "lineNumber": "21D",
+  "lineName": "UNKAPANI - İKİZCE - KARAMAN",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_21D.json",
+  "routes": [
+   {
+    "name": "UNKAPANI - İKİZCE GİRİŞİ - KARAMAN_RİNG",
+    "rawPoints": 1013,
+    "points": 213,
+    "stops": 87,
+    "km": 33.03
+   }
+  ]
+ },
+ {
+  "lineId": 24,
+  "lineNumber": "21K",
+  "lineName": "KARAMAN - KAMPÜS",
+  "passesCenter": [
+   "serdivan"
+  ],
+  "file": "compact/hat_21K.json",
+  "routes": [
+   {
+    "name": "21/K KARAMAN KAMPÜS",
+    "rawPoints": 824,
+    "points": 189,
+    "stops": 71,
+    "km": 25.36
+   },
+   {
+    "name": "21/K KAMPÜS - KARAMAN",
+    "rawPoints": 822,
+    "points": 188,
+    "stops": 68,
+    "km": 25.39
+   }
+  ]
+ },
+ {
+  "lineId": 25,
+  "lineNumber": "22C",
+  "lineName": "O. GARAJ - UNKAPANI - CAMİLİ 1",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_22C.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - UNKAPANI - OZANLAR - CAMİLİ 1 _RİNG",
+    "rawPoints": 1209,
+    "points": 228,
+    "stops": 81,
+    "km": 35.35
+   }
+  ]
+ },
+ {
+  "lineId": 26,
+  "lineNumber": "22D",
+  "lineName": "O. GARAJ - KİRTETEPE - CAMİLİ 1",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_22D.json",
+  "routes": [
+   {
+    "name": " ORTA GARAJ - S.KİRTETEPE CAD. - CAMİLİ 1_RİNG",
+    "rawPoints": 1165,
+    "points": 238,
+    "stops": 81,
+    "km": 35.51
+   }
+  ]
+ },
+ {
+  "lineId": 27,
+  "lineNumber": "22K",
+  "lineName": "KAMPÜS - CAMİLİ 1/2",
+  "passesCenter": [
+   "serdivan"
+  ],
+  "file": "compact/hat_22K.json",
+  "routes": [
+   {
+    "name": "KAMPÜS - CAMİLİ 1/2",
+    "rawPoints": 1663,
+    "points": 296,
+    "stops": 95,
+    "km": 44.47
+   }
+  ]
+ },
+ {
+  "lineId": 28,
+  "lineNumber": "23",
+  "lineName": "O. GARAJ - CAMİLİ 2",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_23.json",
+  "routes": [
+   {
+    "name": "CAMİLİ 2 - ORTA GARAJ",
+    "rawPoints": 545,
+    "points": 96,
+    "stops": 46,
+    "km": 17.17
+   },
+   {
+    "name": "ORTA GARAJ - CAMİLİ 2",
+    "rawPoints": 466,
+    "points": 98,
+    "stops": 41,
+    "km": 16.19
+   }
+  ]
+ },
+ {
+  "lineId": 29,
+  "lineNumber": "24",
+  "lineName": "O. GARAJ - TOKİ - KORUCUK",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_24.json",
+  "routes": [
+   {
+    "name": "KORUCUK - TOKİ - ORTA GARAJ",
+    "rawPoints": 748,
+    "points": 143,
+    "stops": 56,
+    "km": 21.1
+   },
+   {
+    "name": "ORTA GARAJ - TOKİ - KORUCUK",
+    "rawPoints": 630,
+    "points": 142,
+    "stops": 50,
+    "km": 20.62
+   }
+  ]
+ },
+ {
+  "lineId": 3,
+  "lineNumber": "2",
+  "lineName": "ORTA GARAJ - HIZIR İLYAS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_2.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - HIZIRİLYAS_RİNG",
+    "rawPoints": 930,
+    "points": 196,
+    "stops": 62,
+    "km": 16.94
+   }
+  ]
+ },
+ {
+  "lineId": 30,
+  "lineNumber": "24K",
+  "lineName": "KAMPÜS-KORUCUK ",
+  "passesCenter": [
+   "serdivan"
+  ],
+  "file": "compact/hat_24K.json",
+  "routes": [
+   {
+    "name": "KAMPÜS - KORUCUK_RİNG",
+    "rawPoints": 1458,
+    "points": 341,
+    "stops": 113,
+    "km": 50.24
+   }
+  ]
+ },
+ {
+  "lineId": 31,
+  "lineNumber": "24İ",
+  "lineName": "YENİKENT İÇ HAT",
+  "passesCenter": [],
+  "file": "compact/hat_24İ.json",
+  "routes": [
+   {
+    "name": "İKİZCE - KORUCUK SEAH",
+    "rawPoints": 541,
+    "points": 258,
+    "stops": 57,
+    "km": 26.96
+   },
+   {
+    "name": "KORUCUK SEAH - İKİZCE",
+    "rawPoints": 520,
+    "points": 264,
+    "stops": 57,
+    "km": 27.08
+   }
+  ]
+ },
+ {
+  "lineId": 32,
+  "lineNumber": "25",
+  "lineName": "O. GARAJ - BAYTUR İDEALKENT",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_25.json",
+  "routes": [
+   {
+    "name": "BAYTUR İDEALKENT - ORTA GARAJ",
+    "rawPoints": 517,
+    "points": 148,
+    "stops": 54,
+    "km": 22.59
+   },
+   {
+    "name": "ORTA GARAJ - BAYTUR İDEALKENT",
+    "rawPoints": 431,
+    "points": 138,
+    "stops": 46,
+    "km": 22.55
+   }
+  ]
+ },
+ {
+  "lineId": 326,
+  "lineNumber": "119",
+  "lineName": "ADARAY RİNG",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_119.json",
+  "routes": [
+   {
+    "name": "ADAPAZARI - MİTHATPAŞA",
+    "rawPoints": 45,
+    "points": 12,
+    "stops": 3,
+    "km": 2.54
+   },
+   {
+    "name": "MİTHATPAŞA - ADARAY",
+    "rawPoints": 67,
+    "points": 14,
+    "stops": 3,
+    "km": 2.53
+   }
+  ]
+ },
+ {
+  "lineId": 33,
+  "lineNumber": "26",
+  "lineName": "YENİ ATATÜRK STADYUMU- DEMOKRASİ MEYDANI-SERDİVAN HAST. - KAMPÜS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_26.json",
+  "routes": [
+   {
+    "name": "26 YENİ ATATÜRK STADYUMU - SERDİVAN HAST. - KAMPÜS",
+    "rawPoints": 278,
+    "points": 106,
+    "stops": 35,
+    "km": 13.41
+   },
+   {
+    "name": "26 KAMPÜS -SERDİVAN HAST. - YENİ ATATÜRK STADYUMU",
+    "rawPoints": 302,
+    "points": 105,
+    "stops": 41,
+    "km": 13.72
+   }
+  ]
+ },
+ {
+  "lineId": 34,
+  "lineNumber": "27",
+  "lineName": "O. GARAJ - ATSO - KAMPÜS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_27.json",
+  "routes": [
+   {
+    "name": "KAMPÜS - ATSO EVLERİ - OFİS GARAJ",
+    "rawPoints": 425,
+    "points": 122,
+    "stops": 45,
+    "km": 14.04
+   },
+   {
+    "name": "ORTA GARAJ - ATSO EVLERİ - KAMPÜS",
+    "rawPoints": 386,
+    "points": 125,
+    "stops": 45,
+    "km": 13.51
+   }
+  ]
+ },
+ {
+  "lineId": 36,
+  "lineNumber": "29",
+  "lineName": "YENİ TERMİNAL - KAMPÜS",
+  "passesCenter": [
+   "serdivan"
+  ],
+  "file": "compact/hat_29.json",
+  "routes": [
+   {
+    "name": "KAMPÜS - YENİ TERMİNAL",
+    "rawPoints": 338,
+    "points": 118,
+    "stops": 45,
+    "km": 14.6
+   },
+   {
+    "name": "YENİ TERMİNAL - KAMPÜS",
+    "rawPoints": 347,
+    "points": 118,
+    "stops": 41,
+    "km": 14.75
+   }
+  ]
+ },
+ {
+  "lineId": 37,
+  "lineNumber": "30",
+  "lineName": "İHSANİYE - SÖĞÜTLÜ - FERİZLİ",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_30.json",
+  "routes": [
+   {
+    "name": "İHSANİYE GARAJ - SÖĞÜTLÜ - FERİZLİ",
+    "rawPoints": 416,
+    "points": 140,
+    "stops": 81,
+    "km": 24.26
+   },
+   {
+    "name": "FERİZLİ - SÖĞÜTLÜ - İHSANİYE GARAJ",
+    "rawPoints": 414,
+    "points": 141,
+    "stops": 46,
+    "km": 23.53
+   }
+  ]
+ },
+ {
+  "lineId": 38,
+  "lineNumber": "32",
+  "lineName": "ORTA GARAJ -AŞIRLAR",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_32.json",
+  "routes": [
+   {
+    "name": "AŞ - ORTA GARAJ -KARAKAMIŞ- AŞIRLAR_GİDİŞ",
+    "rawPoints": 526,
+    "points": 222,
+    "stops": 41,
+    "km": 27.59
+   },
+   {
+    "name": "AŞ - AŞIRLAR -KARAKAMIŞ- ORTA GARAJ_DÖNÜŞ",
+    "rawPoints": 538,
+    "points": 214,
+    "stops": 47,
+    "km": 28.47
+   }
+  ]
+ },
+ {
+  "lineId": 4,
+  "lineNumber": "3",
+  "lineName": "D. MEYDANI - YEŞİLTEPE - Y. TERMİNAL",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_3.json",
+  "routes": [
+   {
+    "name": "DEMOKRASİ MEYDANI- YEŞİLTEPE - YENİTERMİNAL",
+    "rawPoints": 575,
+    "points": 126,
+    "stops": 33,
+    "km": 11.72
+   },
+   {
+    "name": "YENİTERMİNAL - YEŞİLTEPE - KENT MEYDANI",
+    "rawPoints": 465,
+    "points": 103,
+    "stops": 32,
+    "km": 9.77
+   }
+  ]
+ },
+ {
+  "lineId": 47,
+  "lineNumber": "8A",
+  "lineName": "ORTA GARAJ - OZANLAR - YAZLIK",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_8A.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - OZANLAR - YAZLIK_RİNG",
+    "rawPoints": 636,
+    "points": 153,
+    "stops": 53,
+    "km": 17.05
+   }
+  ]
+ },
+ {
+  "lineId": 48,
+  "lineNumber": "8B",
+  "lineName": "ORTA GARAJ - ŞEKER - YAZLIK",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_8B.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - ŞEKER - YAZLIK_RİNG",
+    "rawPoints": 589,
+    "points": 157,
+    "stops": 56,
+    "km": 17.04
+   }
+  ]
+ },
+ {
+  "lineId": 5,
+  "lineNumber": "4",
+  "lineName": "KAMPÜS - SAKARYAPARK",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_4.json",
+  "routes": [
+   {
+    "name": "SAKARYAPARK -  KAMPÜS",
+    "rawPoints": 741,
+    "points": 138,
+    "stops": 65,
+    "km": 17.37
+   },
+   {
+    "name": "KAMPÜS - SAKARYAPARK",
+    "rawPoints": 769,
+    "points": 135,
+    "stops": 67,
+    "km": 18.44
+   }
+  ]
+ },
+ {
+  "lineId": 50,
+  "lineNumber": "M1",
+  "lineName": "GAR MEYDANI - KORUCUK",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_M1.json",
+  "routes": [
+   {
+    "name": "Gar Meydanı -Korucuk",
+    "rawPoints": 270,
+    "points": 77,
+    "stops": 13,
+    "km": 15.5
+   },
+   {
+    "name": "Korucuk- Gar Meydanı",
+    "rawPoints": 234,
+    "points": 75,
+    "stops": 13,
+    "km": 15.69
+   }
+  ]
+ },
+ {
+  "lineId": 51,
+  "lineNumber": "A1",
+  "lineName": "ADARAY",
+  "passesCenter": [
+   "serdivan"
+  ],
+  "file": "compact/hat_A1.json",
+  "routes": [
+   {
+    "name": "MİTHATPAŞA - ARİFİYE",
+    "rawPoints": 78,
+    "points": 31,
+    "stops": 5,
+    "km": 6.06
+   },
+   {
+    "name": "ARİFİYE - MİTHATPAŞA",
+    "rawPoints": 77,
+    "points": 31,
+    "stops": 5,
+    "km": 6.06
+   }
+  ]
+ },
+ {
+  "lineId": 7,
+  "lineNumber": "6",
+  "lineName": "O.GARAJ - OTUZİKİEVLER - BEŞKÖPRÜ - KAMPÜS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_6.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - 32 EVLER - BEŞKÖPRÜ - KAMPÜS",
+    "rawPoints": 498,
+    "points": 102,
+    "stops": 31,
+    "km": 11.04
+   },
+   {
+    "name": "KAMPÜS - BEŞKÖPRÜ - 32 EVLER  - ORTA GARAJ",
+    "rawPoints": 501,
+    "points": 94,
+    "stops": 33,
+    "km": 9.85
+   }
+  ]
+ },
+ {
+  "lineId": 8,
+  "lineNumber": "7",
+  "lineName": "D. MEYDANI - YILDIZTEPE - Y. TERMİNAL",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_7.json",
+  "routes": [
+   {
+    "name": "DEMOKRASİ MEYDANI - YILDIZTEPE - YENİ TERMİNAL",
+    "rawPoints": 602,
+    "points": 127,
+    "stops": 35,
+    "km": 12.44
+   },
+   {
+    "name": "YENİ TERMİNAL - YILDIZTEPE - DEMOKRASİ MEYDANI",
+    "rawPoints": 506,
+    "points": 113,
+    "stops": 33,
+    "km": 10.56
+   }
+  ]
+ },
+ {
+  "lineId": 9,
+  "lineNumber": "9A",
+  "lineName": "ORTA GARAJ - ALTYOL - MALTEPE",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_9A.json",
+  "routes": [
+   {
+    "name": "ORTA GARAJ - OZANLAR - MALTEPE_RİNG",
+    "rawPoints": 591,
+    "points": 164,
+    "stops": 39,
+    "km": 14.17
+   }
+  ]
+ },
+ {
+  "lineId": 97,
+  "lineNumber": "16K",
+  "lineName": "K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_16K.json",
+  "routes": [
+   {
+    "name": "16K - K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS",
+    "rawPoints": 446,
+    "points": 127,
+    "stops": 49,
+    "km": 17.8
+   },
+   {
+    "name": "16K - KAMPÜS-SERDİVAN-K.TERMİNAL",
+    "rawPoints": 474,
+    "points": 99,
+    "stops": 39,
+    "km": 13.23
+   }
+  ]
+ },
+ {
+  "lineId": 98,
+  "lineNumber": "19E",
+  "lineName": "D. MEYDANI - HACIOĞLU - SAKARYAPARK",
+  "passesCenter": [
+   "adapazari"
+  ],
+  "file": "compact/hat_19E.json",
+  "routes": [
+   {
+    "name": "SAKARYAPARK - HACIOĞLU - DEMOKRASİ MEYDANI",
+    "rawPoints": 297,
+    "points": 106,
+    "stops": 41,
+    "km": 11.67
+   },
+   {
+    "name": "DEMOKRASİ MEYDANI - HACIOĞLU -SAKARYAPARK",
+    "rawPoints": 322,
+    "points": 93,
+    "stops": 34,
+    "km": 11.28
+   }
+  ]
+ },
+ {
+  "lineId": 99,
+  "lineNumber": "28A",
+  "lineName": "Y. TERMİNAL - DONATIM - K. TERMİNAL",
+  "passesCenter": [
+   "adapazari",
+   "serdivan"
+  ],
+  "file": "compact/hat_28A.json",
+  "routes": [
+   {
+    "name": "YENİ TERMİNAL - DONATIM - KUZEY TERMİNAL_RİNG",
+    "rawPoints": 576,
+    "points": 175,
+    "stops": 67,
+    "km": 23.48
+   }
+  ]
+ }
+]
