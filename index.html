@@ -287,6 +287,24 @@ body.night #wDet{background:#111925}
 #phoneBody .mapmini s{position:absolute;left:0;right:0;top:50%;height:5px;background:rgba(var(--sf),.2);transform:rotate(-12deg)}
 #webBtn{width:100%;margin-top:6px;position:relative}
 #webBtn .nb{position:absolute;right:10px;top:50%;transform:translateY(-50%);min-width:20px;height:20px;border-radius:10px;background:#e8532e;color:#fff;font:700 11px/20px 'Hanken Grotesk',sans-serif;padding:0 6px}
+#lcam{right:20px;top:72px;width:300px;padding:8px;display:none;cursor:pointer;z-index:7}
+#lcam.on{display:block;animation:pop .22s ease}
+body:has(#card.show) #lcam{right:356px;top:20px;width:260px}body:has(#card.show) #lcam .hd i{display:none}
+#lcam .src{white-space:nowrap}
+@media (max-width:1100px){body:has(#card.show) #lcam{right:20px}}
+#lcam .hd{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:0 2px 6px}#lcam .hd b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcam .hd i{font-style:normal;color:var(--mut);font-size:11.5px;font-variant-numeric:tabular-nums}
+#lcam .src{font:700 10px 'Hanken Grotesk',sans-serif;padding:1px 6px;border-radius:5px;background:#3ddc97;color:#08321f}
+#lcam .hd button{border:0;background:transparent;font-size:17px;line-height:1;padding:0 4px;color:var(--mut)}
+#lcam .im{position:relative}#lcam img{width:100%;display:block;border-radius:9px;background:#111;min-height:120px;object-fit:cover}
+#lcam .rec{position:absolute;left:8px;top:8px;font:700 11px 'Hanken Grotesk',sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:6px}
+#lcam .rec::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4d4d;margin-right:5px;animation:blink 1s steps(2) infinite}
+#lcam .hit{position:absolute;inset:0;border-radius:9px;border:4px solid #e8532e;display:none;align-items:flex-end;justify-content:center}#lcam .hit span{background:#e8532e;color:#fff;font:700 13px 'Hanken Grotesk',sans-serif;padding:3px 10px;border-radius:7px 7px 0 0}
+#lcam.got .hit{display:flex}
+#lcam .ft{font-size:11px;color:var(--mut);margin:6px 2px 0;line-height:1.3}
+@keyframes blink{50%{opacity:0}}
+body.story #lcam{display:none}
+.foto{width:100%;border-radius:8px;display:block;margin:6px 0}
 #notes{position:fixed;left:calc(var(--sw) + 28px);bottom:104px;width:320px;display:flex;flex-direction:column-reverse;gap:8px;z-index:6;pointer-events:none}
 #notes .nt{pointer-events:auto;padding:10px 12px 10px 14px;border-radius:12px;border-left:4px solid var(--c,#e8532e);font-size:13px;line-height:1.35;animation:ntIn .35s ease-out;transition:opacity .5s}
 #notes .nt b{display:block;font-size:13.5px;margin-bottom:2px}#notes .nt span{color:var(--mut)}
@@ -474,6 +492,7 @@ body.night .it.conf{background:#2a2214}body.night .it.crit{background:#2b1218;co
 <div id="hint" class="ui glass"><b>Sürükle, tıkla, keşfet.</b> Fareyle şehri döndür. Alttaki araçlardan bir sorun ekle ve araçların onu bulmasını izle.</div>
 <div id="toast" class="ui glass"></div>
 <div id="notes"></div>
+<div id="lcam" class="ui glass" title="Tıkla: bu telefonun eşleştiği aracı takip et"><div class="hd"><span class="src">GERÇEK TELEFON</span><b id="lcamT">canlı kamera</b><i id="lcamR"></i><button id="lcamX" aria-label="Kapat">×</button></div><div class="im"><img id="lcamI" alt="Telefon kamerasından canlı kare"><div class="rec">CANLI</div><div class="hit"><span id="lcamH">tespit</span></div></div><div class="ft">Telefonun kamerası, yüzler telefonda bulanıklaştırılmış hâliyle. Demo önizlemesi: gerçek cihazda kapalı, buluta yalnızca olay mesajı gider.</div></div>
 <div id="web" class="ui">
   <div class="win glass">
     <div class="bar"><i></i><i></i><i></i><span class="url">https://panel.yolizi.app/<b id="webPath">komuta</b></span><span class="bell" id="wBell"></span><span class="live">Canlı</span><button id="webX" aria-label="Paneli kapat">×</button></div>
@@ -1355,7 +1374,7 @@ function notify(n, card = true){
   if (card && !story.on){
     const box = $('notes'), el = document.createElement('div');
     el.className = 'nt glass'; el.style.setProperty('--c', n.col || '#e8532e');
-    el.innerHTML = `<b>${n.live ? '<span class="src live">GERÇEK TELEFON</span>' : '<span class="src">SİMÜLASYON</span>'}${esc(n.title)}</b><span>${esc(n.body || '')}</span>
+    el.innerHTML = `<b>${n.live ? '<span class="src live">GERÇEK TELEFON</span>' : '<span class="src">SİMÜLASYON</span>'}${esc(n.title)}</b><span>${esc(n.body || '')}</span>${n.foto && okB64(n.foto) ? `<img class="foto" src="data:image/jpeg;base64,${n.foto}" alt="">` : ''}
       <div class="ln">${n.is ? `<button data-np="${n.is.id}">Web panelinde aç</button><button data-nm="${n.is.id}">Haritada göster</button>` : '<button data-np="0">Web panelini aç</button>'}</div>`;
     box.prepend(el); while (box.children.length > 3) box.lastChild.remove();
     setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.remove(), 600); }, 9000);
@@ -1675,7 +1694,7 @@ function renderCard(){
     if (is.type === 'pothole') h += `<dt>Şiddet</dt><dd>${(is.sev * 100).toFixed(0)}%</dd><dt>Büyüme</dt><dd>%${(is.grow * 100 * P.wear).toFixed(1)} / gün</dd><dt>Kritik olmasına</dt><dd>${dc == null ? '–' : dc === 0 ? 'şimdi' : dc.toFixed(1) + ' gün'}</dd><dt>Son titreşim</dt><dd>${is.vib ? is.vib.toFixed(2) + ' g' : '–'}</dd>`;
     h += `<dt>Öncelik puanı</dt><dd>${Math.round(is.prio)}</dd><dt>Birim</dt><dd>${esc(ISS[is.type].birim)}</dd><dt>Onarım</dt><dd>${is.crew ? esc(is.crew.id) + ' yolda' : is.status === 'fix' ? 'yapıldı' : '–'}</dd></dl>`;
     if (is.last) h += `<pre>${esc(is.last)}</pre>`;
-    if (is.live) h += `<div class="truth" style="border-color:#3ddc97">Kaynak: gerçek telefon (${esc(is.live)}). Bu kayıt simülasyon değil, cihazdan imzalı MQTT mesajıyla geldi.</div>`;
+    if (is.live) h += `<div class="truth" style="border-color:#3ddc97">Kaynak: gerçek telefon (${esc(is.live)}). Bu kayıt simülasyon değil, cihazdan imzalı MQTT mesajıyla geldi.</div>${is.foto && okB64(is.foto) ? `<img class="foto" src="data:image/jpeg;base64,${is.foto}" alt="Tespit anındaki kare"><small style="color:var(--mut)">Tespit anındaki kare (yüzler bulanık, demo önizlemesi)</small>` : ''}`;
     else h += `<div class="truth">Gerçek durum (yalnız simülasyonda görünür): ${is.forged ? 'sahte cihazdan gelen uydurma kayıt' : is.exists ? 'sorun gerçekten var' : is.status === 'fix' ? 'onarıldı, sistem birkaç geçişte kapatacak' : 'burada sorun yok, yanlış alarm'}</div>`;
     h += `<div class="act">${is.conf && !is.crew && is.type !== 'garbage' && is.status !== 'fix' ? '<button data-a="crew">Ekip gönder</button>' : ''}<button data-a="focus">Odakla</button><button data-a="del">Sil</button></div>`;
   } else if (kind === 'vehicle'){
@@ -2124,7 +2143,7 @@ function renderDetail(){
   if (!i){ d.innerHTML = '<button class="dx" data-dx>×</button><p class="sub2" style="margin-top:40px">Bu kayıt kapandı ya da yanlış alarm olarak elendi.</p>'; return; }
   const p = sigm(i.L), dc = daysToCritical(i), hl = i.hl || [], g = geo(i.p);
   const W = 290, H = 90, pts = hl.map(([, , q], k) => `${(14 + k / Math.max(1, hl.length - 1) * (W - 24)).toFixed(1)},${(H - 12 - q * (H - 22)).toFixed(1)}`).join(' ');
-  d.innerHTML = `<button class="dx" data-dx aria-label="Kapat">×</button><small>Kayıt #${i.id} · ${esc(ISS[i.type].birim)}</small><h3>${esc(ISS[i.type].ad)}</h3>${pill(i.status)}${i.live ? `<p class="sub2" style="color:#1f9d55;font-weight:600;margin:6px 0">Kaynak: gerçek telefon (${esc(i.live)}), imzalı MQTT mesajı. Simülasyon değil.</p>` : ''}
+  d.innerHTML = `<button class="dx" data-dx aria-label="Kapat">×</button><small>Kayıt #${i.id} · ${esc(ISS[i.type].birim)}</small><h3>${esc(ISS[i.type].ad)}</h3>${pill(i.status)}${i.live ? `<p class="sub2" style="color:#1f9d55;font-weight:600;margin:6px 0">Kaynak: gerçek telefon (${esc(i.live)}), imzalı MQTT mesajı. Simülasyon değil.</p>${i.foto && okB64(i.foto) ? `<img class="foto" src="data:image/jpeg;base64,${i.foto}" alt="Tespit anındaki kare" style="max-width:360px"><p class="sub2" style="margin:0 0 6px">Tespit anındaki kare, telefonun kamerasından (yüzler bulanık).</p>` : ''}` : ''}
     <div class="frame"><s class="rd"></s><s class="ln2"></s><span class="bx" style="--c:${hex(ISS[i.type].col)}">${esc(ISS[i.type].ad.split(' ').slice(-1)[0])} %${Math.round(p * 100)}</span><span class="blur" style="left:12%;top:18%;width:16%;height:30%"></span><span class="blur" style="right:10%;bottom:14%;width:22%;height:12%"></span><em>Cihazda anonimleştirildi · ham görüntü buluta çıkmaz</em></div>
     <dl><dt>Bölge</dt><dd>${bolge(i.p)}</dd><dt>Konum</dt><dd>${g[0]}, ${g[1]}</dd><dt>İlk tespit</dt><dd>${ago(i.firstSeen)}</dd><dt>Geçiş / görüldü</dt><dd>${i.passes} / ${i.seen}</dd><dt>Olasılık</dt><dd>%${(p * 100).toFixed(1)}</dd><dt>Öncelik puanı</dt><dd>${Math.round(i.prio)}</dd>${i.vib != null && i.type === 'pothole' ? `<dt>Son titreşim</dt><dd>${i.vib.toFixed(2)} g</dd>` : ''}${i.crew ? `<dt>Ekip</dt><dd>${esc(i.crew.id)}</dd>` : ''}</dl>
     <h5>Her geçişte olasılık</h5><svg viewBox="0 0 ${W} ${H}" class="ch"><line x1="14" x2="${W - 10}" y1="${(H - 12 - P.thr * (H - 22)).toFixed(1)}" y2="${(H - 12 - P.thr * (H - 22)).toFixed(1)}" stroke="var(--cy)" stroke-dasharray="4 4"/><text x="${W - 10}" y="${(H - 15 - P.thr * (H - 22)).toFixed(1)}" text-anchor="end">doğrulama eşiği</text>${hl.length > 1 ? `<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>` : ''}${hl.map(([, dd, q], k) => `<circle cx="${(14 + k / Math.max(1, hl.length - 1) * (W - 24)).toFixed(1)}" cy="${(H - 12 - q * (H - 22)).toFixed(1)}" r="3.5" fill="${dd ? 'var(--cy)' : '#9aa3ae'}"/>`).join('')}</svg>
@@ -2562,6 +2581,29 @@ async function liveConnect(){
     c.on('error', () => lvStatus('bağlantı hatası', 'bad'));
   } catch (e) { lvStatus('MQTT kütüphanesi yüklenemedi', 'bad'); }
 }
+const LC = {id: null, arac: null, t: 0, frame: null, hide: false, n: 0, b: 0, t0: performance.now(), hitT: 0};
+const okB64 = s => typeof s === 'string' && s.length < 400000 && /^[A-Za-z0-9+/=]+$/.test(s);
+function liveCam(id, m, n){
+  if (!okB64(m.jpg)) return;
+  LC.id = id; LC.arac = m.arac || null; LC.t = performance.now(); LC.frame = m.jpg; LC.n++; LC.b += n;
+  if (!LIVE.devs.has(id)) liveDev(id); else LIVE.devs.get(id).seen = performance.now();
+  if (LC.hide || story.on) return;
+  $('lcamI').src = 'data:image/jpeg;base64,' + m.jpg;
+  const v = LC.arac && S.vehicles.find(x => x.id === LC.arac);
+  $('lcamT').textContent = v ? aracAd(v) : id; $('lcamT').title = id;
+  $('lcam').classList.add('on');
+}
+function liveCamHit(txt){ if (!LC.frame || performance.now() - LC.t > 4000) return null; LC.hide = false; $('lcamH').textContent = txt; $('lcam').classList.add('got', 'on'); clearTimeout(LC.hitT); LC.hitT = setTimeout(() => $('lcam').classList.remove('got'), 2200); return LC.frame; }
+setInterval(() => {
+  const now = performance.now(), dt = (now - LC.t0) / 1000;
+  if ($('lcam').classList.contains('on')){
+    $('lcamR').textContent = `${(LC.n / dt).toFixed(1)} kare/sn · ${(LC.b / 1024 / dt).toFixed(0)} KB/sn`;
+    if (now - LC.t > 6000) $('lcam').classList.remove('on');
+  }
+  LC.n = LC.b = 0; LC.t0 = now;
+}, 2000);
+$('lcamX').addEventListener('click', e => { e.stopPropagation(); LC.hide = true; $('lcam').classList.remove('on'); toast('Canlı kamera gizlendi. Telefon yeni bir şey görünce tekrar açılır.'); });
+$('lcam').addEventListener('click', () => { const v = LC.arac && S.vehicles.find(x => x.id === LC.arac); if (v){ S.follow = v; S.followZoom = true; fly = null; select('vehicle', v); } });
 function liveDev(id, ll){
   let d = LIVE.devs.get(id);
   if (!d){
@@ -2603,6 +2645,7 @@ function aheadOf(v, dist){
 async function liveMsg(topic, txt){
   const parts = topic.split('/'), id = parts[2], kind = parts[3];
   let m; try { m = JSON.parse(txt); } catch (e) { return; }
+  if (kind === 'goruntu'){ liveCam(id, m, txt.length); return; }   // demo önizleme karesi (olay kararına girmez)
   if (kind === 'durum'){ if (LIVE.devs.has(id)) liveDev(id); return; }   // cihaz ilk imzalı olayıyla tanınır
   if (kind !== 'olay') return;
   const {imza, ...body} = m;
@@ -2635,6 +2678,7 @@ async function liveMsg(topic, txt){
   const c = clamp(m.guven || .5, .05, .97);
   is.L = clamp(is.L + Math.log(c / (1 - c)) + Math.log(.85 / .15) * .5, -6, 9); is.passes++; is.seen++; is.live = d.id + (veh ? ' → ' + veh.id : '');
   if (m.titresim_g) is.vib = m.titresim_g;
+  { const fr = m.kaynak !== 'elle' && m.kaynak !== 'titresim' && LC.id === d.id ? liveCamHit(`${SHORT[type]} · %${Math.round((m.guven || 0) * 100)}`) : null; if (fr) is.foto = fr; }
   (is.hl ||= []).push([S.t, 1, sigm(is.L)]); if (is.hl.length > 30) is.hl.shift();
   S.lastJson = txt; is.last = txt;
   const from = veh ? veh.mesh.position : d.pos;
@@ -2647,7 +2691,7 @@ async function liveMsg(topic, txt){
   feed(`yolizi/sakarya/${veh ? veh.id : id}/olay  CANLI · ${what} · ${src} · imza doğru · %${Math.round(c * 100)} · ${txt.length} B`, 'ok');
   toast(veh ? `${veh.id} (gerçek telefon) ${what} gördü: ${src}, %${Math.round(c * 100)}` : `Gerçek telefondan ${what}: ${src}, %${Math.round(c * 100)}`);
   $('lvLast').textContent = `${veh ? veh.id : id} · ${what} · ${src} · %${Math.round(c * 100)}`;
-  notify({title: `${veh ? veh.id : id} ${what} gördü · %${Math.round(c * 100)}`, body: `${id} telefonundan imzalı MQTT mesajı (${src}, ${txt.length} B). Web panelinde Komuta'ya kayıt #${is.id} olarak düştü.`, col: '#3ddc97', is, live: true});
+  notify({title: `${veh ? veh.id : id} ${what} gördü · %${Math.round(c * 100)}`, body: `${id} telefonundan imzalı MQTT mesajı (${src}, ${txt.length} B). Web panelinde Komuta'ya kayıt #${is.id} olarak düştü.`, col: '#3ddc97', is, live: true, foto: is.foto});
   if (!story.on){ fly = null; if (veh){ S.follow = veh; S.followZoom = true; } else { S.follow = null; focusOn(is.p); } select('issue', is); }
 }
 function liveStep(time){ for (const d of LIVE.devs.values()){ const k = (time * .8) % 1; d.ring.scale.setScalar(1 + k * 1.5); d.ring.material.opacity = .8 * (1 - k); d.tag.element.classList.toggle('off', performance.now() - d.seen > 25000); } }

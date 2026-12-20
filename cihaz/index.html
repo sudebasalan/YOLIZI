@@ -44,14 +44,14 @@
 <header><div class="logo">YOL<b>İZİ</b> cihaz</div><span class="pill am" id="mode">canlı prototip</span><span class="pill" id="mq" style="margin-left:auto">bağlı değil</span></header>
 <main>
   <div class="card" id="startCard">
-    <p style="margin:0 0 10px">Bu telefon, otobüsün tavanındaki YOLİZİ kutusu gibi çalışır. Kamera çukuru, taşan çöpü ve silik çizgiyi görür, titreşim sensörü sarsıntıyı hisseder, GPS konumu verir. Buluta görüntü gitmez, yalnızca küçük ve imzalı bir mesaj gider.</p>
+    <p style="margin:0 0 10px">Bu telefon, otobüsün tavanındaki YOLİZİ kutusu gibi çalışır. Kamera çukuru, taşan çöpü ve silik çizgiyi görür, titreşim sensörü sarsıntıyı hisseder, GPS konumu verir. Buluta görüntü gitmez, yalnızca küçük ve imzalı bir mesaj gider. (Jüri demosu için kamera, yüzleri bulanık hâliyle simülasyon ekranında da gösterilir; ayarlardan kapatılabilir.)</p>
     <button class="pri" id="start">Cihazı başlat</button>
     <p class="note" id="startNote" style="margin:8px 0 0">Kamera, hareket sensörü ve konum için izin istenecek.</p>
   </div>
 
   <div class="card">
     <h3>Kamera · yapay zekâ <span id="fps" class="pill">-</span></h3>
-    <div id="camWrap"><canvas id="cam"></canvas><div id="camTxt">Kamera kapalı</div><div id="big"></div><div class="kvkk">Yüzler cihazda bulanıklaştırılır · görüntü dışarı çıkmaz</div></div>
+    <div id="camWrap"><canvas id="cam"></canvas><div id="camTxt">Kamera kapalı</div><div id="big"></div><div class="kvkk" id="kvkk">Yüzler cihazda bulanıklaştırılır · görüntü dışarı çıkmaz</div></div>
     <div class="row" style="margin-top:8px;font-size:13px"><span class="note" style="flex:1">Tanınanlar: <b style="color:#e8532e">çukur</b>, <b style="color:#2fbf7f">taşan çöp</b> (yapay zekâ) · <b style="color:#ffb347">silik çizgi</b> (görüntü işleme)</span><span class="pill" id="lineTxt">çizgi: -</span></div>
     <div class="row" style="margin-top:8px"><label style="flex:1">Ya da fotoğraf seç (kamera yoksa)<input type="file" id="pic" accept="image/*"></label></div>
   </div>
@@ -89,6 +89,7 @@
         <div class="grid2"><label>Oda kodu<input type="text" id="oda" inputmode="numeric"></label><label>Cihaz adı<input type="text" id="dev"></label></div>
         <label>MQTT sunucusu (WebSocket)<input type="text" id="broker"></label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lineOn"> Silik çizgi kontrolü (görüntü işleme)</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="camOn"> Kamerayı simülasyon ekranında göster (demo; yüzler bulanık küçük kareler)</label>
         <label>Kamera eşiği <b id="cThrV"></b><input type="range" id="cThr" min="0.2" max="0.9" step="0.05"></label>
         <label>Sarsıntı eşiği (g) <b id="vThrV"></b><input type="range" id="vThr" min="0.2" max="2" step="0.05"></label>
         <button id="save">Kaydet ve yeniden bağlan</button>
@@ -107,7 +108,7 @@ const cfg = {
   dev: Q.get('cihaz') || LS('dev', 'telefon-' + Math.random().toString(36).slice(2, 6)),
   broker: Q.get('broker') || LS('broker', 'wss://broker.hivemq.com:8884/mqtt'),
   arac: Q.get('arac') || LS('arac', 'otobus-29-1'),
-  cThr: +LS('cThr', .45), vThr: +LS('vThr', .7), line: LS('line', '1') === '1'
+  cThr: +LS('cThr', .45), vThr: +LS('vThr', .7), line: LS('line', '1') === '1', yayin: LS('yayin', '1') === '1'
 };
 const ARACLAR = [["otobus-29-1", "Hat 29 · 1. araç · YENİ TERMİNAL - KAMPÜS", "Otobüs hatları"], ["otobus-29-2", "Hat 29 · 2. araç · YENİ TERMİNAL - KAMPÜS", "Otobüs hatları"], ["otobus-24k-1", "Hat 24K · 1. araç · KAMPÜS-KORUCUK", "Otobüs hatları"], ["otobus-24k-2", "Hat 24K · 2. araç · KAMPÜS-KORUCUK", "Otobüs hatları"], ["otobus-16k-1", "Hat 16K · 1. araç · K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS", "Otobüs hatları"], ["otobus-16k-2", "Hat 16K · 2. araç · K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS", "Otobüs hatları"], ["otobus-20a-1", "Hat 20A · 1. araç · SERDİVAN AVM- BEŞKÖPRÜ-KAMPÜS", "Otobüs hatları"], ["otobus-26-1", "Hat 26 · 1. araç · YENİ ATATÜRK STADYUMU- DEMOKRASİ MEYDANI-SERDİVAN HAST. - KAMPÜS", "Otobüs hatları"], ["otobus-19k-1", "Hat 19K · 1. araç · SAKARYAPARK - KAMPÜS", "Otobüs hatları"], ["otobus-19s-1", "Hat 19S · 1. araç · ORTA GARAJ - ÇARK - SİVRİTEPE", "Otobüs hatları"], ["otobus-4-1", "Hat 4 · 1. araç · KAMPÜS - SAKARYAPARK", "Otobüs hatları"], ["otobus-2-1", "Hat 2 · 1. araç · ORTA GARAJ - HIZIR İLYAS", "Otobüs hatları"], ["otobus-15-1", "Hat 15 · 1. araç · ATATÜRK STADYUMU - KAMPÜS", "Otobüs hatları"], ["otobus-27-1", "Hat 27 · 1. araç · O. GARAJ - ATSO - KAMPÜS", "Otobüs hatları"], ["otobus-17-1", "Hat 17 · 1. araç · GÜNEŞLER - ADATIP - ŞİMŞEK EVLER", "Otobüs hatları"], ["otobus-14-1", "Hat 14 · 1. araç · ORTA GARAJ - LOJMANLAR - YAZLIK", "Otobüs hatları"], ["otobus-6-1", "Hat 6 · 1. araç · O.GARAJ - OTUZİKİEVLER - BEŞKÖPRÜ - KAMPÜS", "Otobüs hatları"], ["otobus-12-1", "Hat 12 · 1. araç · YAZLIK - KAMPÜS - ESENTEPE", "Otobüs hatları"], ["otobus-18-1", "Hat 18 · 1. araç · ZİRAİ ALETLER - ADATIP - YILDIZ", "Otobüs hatları"], ["otobus-7-1", "Hat 7 · 1. araç · D. MEYDANI - YILDIZTEPE - Y. TERMİNAL", "Otobüs hatları"], ["otobus-m1-1", "Hat M1 · 1. araç · GAR MEYDANI - KORUCUK", "Otobüs hatları"], ["cop-1", "Çöp kamyonu 1", "Diğer belediye araçları"], ["cop-2", "Çöp kamyonu 2", "Diğer belediye araçları"], ["zabita-1", "Zabıta 1", "Diğer belediye araçları"], ["zabita-2", "Zabıta 2", "Diğer belediye araçları"], ["ekip-1", "Onarım ekibi 1", "Diğer belediye araçları"]];
 function fillArac(){
@@ -121,8 +122,10 @@ const BB = {w: 30.322, e: 30.442, s: 40.736, n: 40.792};              // 3D şeh
 const FALLBACK = {lat: 40.74215, lon: 30.33080};                       // SAÜ Esentepe (etkinlik yeri)
 const MODEL_URL = Q.get('model') || 'model/yolizi.onnx';
 const IMG = 320;
-function fillCfg(){ $('oda').value = cfg.oda; $('dev').value = cfg.dev; $('broker').value = cfg.broker; $('cThr').value = cfg.cThr; $('vThr').value = cfg.vThr; $('lineOn').checked = cfg.line; $('cThrV').textContent = '%' + Math.round(cfg.cThr * 100); $('vThrV').textContent = cfg.vThr.toFixed(2); $('kvDev').textContent = cfg.dev; $('kvOda').textContent = cfg.oda; fillArac(); const A = ARACLAR.find(a => a[0] === cfg.arac); $('kvArac').textContent = A ? A[1] : (cfg.arac || 'yok (GPS konumu kullanılır)'); }
+function fillCfg(){ $('oda').value = cfg.oda; $('dev').value = cfg.dev; $('broker').value = cfg.broker; $('cThr').value = cfg.cThr; $('vThr').value = cfg.vThr; $('lineOn').checked = cfg.line; $('camOn').checked = cfg.yayin; kvkkTxt(); $('cThrV').textContent = '%' + Math.round(cfg.cThr * 100); $('vThrV').textContent = cfg.vThr.toFixed(2); $('kvDev').textContent = cfg.dev; $('kvOda').textContent = cfg.oda; fillArac(); const A = ARACLAR.find(a => a[0] === cfg.arac); $('kvArac').textContent = A ? A[1] : (cfg.arac || 'yok (GPS konumu kullanılır)'); }
 fillCfg();
+function kvkkTxt(){ $('kvkk').textContent = cfg.yayin ? 'Yüzler cihazda bulanıklaştırılır · demo: bu görüntü simülasyon ekranına da gider' : 'Yüzler cihazda bulanıklaştırılır · görüntü dışarı çıkmaz'; }
+$('camOn').onchange = e => { cfg.yayin = e.target.checked; localStorage.setItem('yolizi-cihaz-yayin', cfg.yayin ? '1' : '0'); kvkkTxt(); };
 $('lineOn').onchange = e => { cfg.line = e.target.checked; localStorage.setItem('yolizi-cihaz-line', cfg.line ? '1' : '0'); if (!cfg.line) $('lineTxt').textContent = 'çizgi: kapalı'; };
 $('arac').onchange = e => { cfg.arac = e.target.value; localStorage.setItem('yolizi-cihaz-arac', cfg.arac); fillCfg(); log('Eşleşen araç: ' + $('kvArac').textContent, 'ok'); };
 $('cThr').oninput = e => { cfg.cThr = +e.target.value; fillCfg(); };
@@ -265,7 +268,21 @@ function lineScore(d, ox, oy, nw, nh, sc){
     roi: [map({x: x0, y: y0}), map({x: x1, y: y1})]};
 }
 const iou = (a, b) => { const x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y), x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h), i = Math.max(0, x2 - x1) * Math.max(0, y2 - y1); return i / (a.w * a.h + b.w * b.h - i); };
+/* ---------- demo önizleme: çizilmiş (yüzleri bulanık) kamera karesi küçültülüp simülasyona gider ---------- */
+let camAt = 0, frAt = 0; const fr = document.createElement('canvas');
+function sendFrame(force){
+  if (!cfg.yayin || !client || !client.connected) return;
+  const now = performance.now(), c = $('cam');
+  if (!c.width || now - camAt > 15000) return;
+  if (!force && now - frAt < (video ? 400 : 1000)) return;
+  frAt = now; fr.width = 320; fr.height = Math.round(320 * c.height / c.width);
+  fr.getContext('2d').drawImage(c, 0, 0, fr.width, fr.height);
+  const jpg = fr.toDataURL('image/jpeg', .6).split(',')[1];
+  client.publish(`yolizi/${cfg.oda}/${cfg.dev}/goruntu`, JSON.stringify({cihaz: cfg.dev, ...(cfg.arac ? {arac: cfg.arac} : {}), jpg}), {qos: 0});
+}
+setInterval(() => sendFrame(false), 200);
 function draw(src, sw, sh){
+  camAt = performance.now();
   const c = $('cam'), w = c.clientWidth, h = c.clientHeight;
   if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
   const x = c.getContext('2d'), s = Math.max(w / sw, h / sh), ox = (w - sw * s) / 2, oy = (h - sh * s) / 2;
@@ -314,6 +331,7 @@ $('pic').onchange = async e => {
   const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
   if (video){ video.srcObject?.getTracks().forEach(t => t.stop()); video = null; }
   $('camTxt').style.display = 'none'; camStreak = 1; garbStreak = 1; lineStreak = 3;
+  dets = []; draw(im, im.naturalWidth, im.naturalHeight);
   busy = false; await analyse(im, im.naturalWidth, im.naturalHeight); draw(im, im.naturalWidth, im.naturalHeight);
 };
 
@@ -349,6 +367,7 @@ async function publish(tur, kaynak, guven, camC, vibG){
   const txt = JSON.stringify(msg), topic = `yolizi/${cfg.oda}/${cfg.dev}/olay`;
   $('last').textContent = topic + '\n' + JSON.stringify(msg, null, 1);
   const name = {kamera: 'Kamera ' + TUR[tur].toLocaleLowerCase('tr') + ' gördü', titresim: 'Sarsıntı hissedildi', 'kamera+titresim': 'Kamera ve sarsıntı birlikte', 'kamera-goruntu-isleme': 'Kamera silik çizgi ölçtü', elle: TUR[tur] + ' (düğmeyle)'}[kaynak];
+  if (kaynak !== 'elle' && kaynak !== 'titresim') sendFrame(true);   // tespit anındaki kare olaydan hemen önce gider
   if (client && client.connected){ client.publish(topic, txt, {qos: 1}); sent++; bytes += txt.length; log(`${name} · %${Math.round(guven * 100)} · ${txt.length} B gönderildi`, 'ok'); }
   else log(`${name} · %${Math.round(guven * 100)} · bağlantı yok, gönderilemedi`, 'bad');
   $('kvSent').textContent = `${sent} olay · ${bytes} B`;
