@@ -1,0 +1,11 @@
+amqtt==0.12.2
+fastapi==0.168.3
+httpx==0.29.0
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
+paho-mqtt==2.2.0
+pillow==13.0.0
+pytest==9.2.0
+python-multipart==0.0.37
+uvicorn==0.58.0
+onnxruntime==1.32.0

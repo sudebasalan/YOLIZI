@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b6b3a">
+<title>Yolİzi kamera</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/vendor/fonts.css">
+<style>
+:root{--koyu:#0b2b1f;--tabela:#0b6b3a;--sari:#f2b705;--bas:"Barlow Condensed","Arial Narrow",sans-serif;--cukur:#c8321b;--cop:#80600a;--cizgi:#1f5fb8;--lamba:#74389e}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}body{background:var(--koyu);color:#fff;font:16px/1.4 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:700 18px/1 Barlow,system-ui,sans-serif;border:0;border-radius:99px;padding:17px 22px;min-height:54px;color:var(--koyu);background:#fff}button:focus-visible,label:focus-within{outline:3px solid var(--sari);outline-offset:3px}
+#giris{min-height:100%;display:flex;flex-direction:column;gap:20px;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
+h1{font:800 64px/.88 var(--bas);margin:auto 0 0}h1 small{display:block;font:600 19px/1.3 Barlow,sans-serif;margin-top:14px;color:#c9e3d5}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:9px}legend{font-weight:700;padding:0 0 9px}
+.sec{display:flex;gap:13px;align-items:center;background:#143d2d;border-radius:14px;padding:14px 16px;min-height:60px}.sec:has(input:checked){background:var(--tabela);box-shadow:inset 0 0 0 2px var(--sari)}.sec input{accent-color:var(--sari);width:21px;height:21px;flex:none;margin:0}.sec b{display:block}.sec span{font-size:14px;color:#c9e3d5}
+.ana{background:var(--sari);font-size:21px;width:100%}#hata{background:#fff;color:#8f1f0e;border-radius:12px;padding:13px 16px;margin:0;font-weight:600}.not{font-size:14px;color:#a8c5b6;margin:0}
+#cekim{position:fixed;inset:0;background:#000}#cekim video,#cekim canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ust{position:absolute;inset:0 0 auto;padding:max(12px,env(safe-area-inset-top)) 12px 12px;display:flex;flex-wrap:wrap;gap:8px}.ust span{background:#0b2b1fe6;border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px}.ust .ad{background:var(--sari);color:var(--koyu);font:800 19px/1.1 var(--bas)}.ust .kotu{background:#8f1f0e}
+.alt{position:absolute;inset:auto 0 0;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:grid;gap:10px}
+#liste{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#liste div{background:var(--c);border-radius:12px;padding:10px 15px;font-weight:700;animation:gel .4s cubic-bezier(.2,1.3,.3,1)}#liste small{font-weight:500;display:block}@keyframes gel{from{transform:translateX(-110%)}}
+#karar{border-radius:18px;background:#0b2b1fe6;padding:15px 18px;min-height:84px;display:grid;align-content:center;gap:6px}#karar b{display:block;font:800 30px/1 var(--bas)}#karar .bul{background:var(--c);margin:-4px -8px;padding:13px 15px;border-radius:13px;animation:vur .45s cubic-bezier(.2,1.6,.4,1)}#karar .bul b{font-size:44px}#karar .bul+.bul{margin-top:2px}#karar small{font-size:15px;color:#dcefe5}@keyframes vur{from{transform:scale(.8);opacity:0}}
+#yersiz{background:#fff;color:#0b2b1f;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-weight:600;font-size:15px}#yersiz button{background:var(--sari);font-size:15px;padding:11px 14px;min-height:46px;flex:none}
+.olcer{height:9px;border-radius:9px;background:#0b2b1fcc;overflow:hidden}.olcer i{display:block;height:100%;width:100%;background:var(--sari);transform:scaleX(0);transform-origin:left;transition:transform .12s}
+.dugmeler{display:grid;grid-template-columns:1fr 1fr;gap:10px}#dur{background:#c8321b;color:#fff}
+@media(orientation:landscape) and (max-height:500px){h1{font-size:44px;margin:0}#liste{flex-direction:row;flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){#liste div{animation:none}}
+</style>
+</head>
+<body>
+<main id="giris">
+  <h1>Yolİzi kamera<small>Telefonu cama sabitleyin, arka kamera yolu görsün.</small></h1>
+  <fieldset><legend>Konum nereden alınsın?</legend>
+    <label class="sec"><input type="radio" name="yer" value="gps" checked><div><b>GPS</b><span>Otobüste ve sokakta</span></div></label>
+    <label class="sec"><input type="radio" name="yer" value="sahne"><div><b>Sabit nokta</b><span>Salonda deneme için, gerçek konum değildir</span></div></label>
+  </fieldset>
+  <label class="sec"><input type="checkbox" id="genel" checked><div><b>Çöp, çizgi ve lambayı da ara</b><span>Gündüz her karede, gece yaklaşık 10 saniyede bir bakılır</span></div></label>
+  <p id="hata" role="alert" hidden></p>
+  <button id="basla" class="ana" type="button">Başlat</button>
+  <p class="not">Kareler incelenmek için bilgisayara gider. Yalnız sorun bulunan kare, yüz ve plakaları bulanıklaştırılarak uygulama kapanana kadar tutulur.</p>
+</main>
+<section id="cekim" hidden>
+  <video id="video" playsinline muted autoplay></video><canvas id="ciz"></canvas>
+  <div class="ust"><span class="ad" id="ad"></span><span id="gps"></span><span id="durum" aria-live="polite"></span></div>
+  <div class="alt"><div id="liste"></div><div id="yersiz" hidden><span>Konum zayıf, bulunanlar haritaya yazılmıyor.</span><button type="button" id="sabitle">Sabit noktaya geç</button></div><div id="karar" aria-live="polite"></div><div class="olcer" role="img" aria-label="Sarsıntı"><i id="sars"></i></div>
+    <div class="dugmeler"><button id="cevir" type="button">Kamerayı çevir</button><button id="dur" type="button">Durdur</button></div></div>
+</section>
+<script>
+"use strict";
+const $ = (i) => document.getElementById(i), TUR = { cukur: "Çukur", cop: "Taşmış çöp", cizgi: "Silinmiş çizgi", lamba: "Bozuk lamba" };
+const kimlik = (() => { try { return (sessionStorage.kimlik ||= yeni()); } catch { return yeni(); } })();
+function yeni() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); }
+let yon = "environment", akis = null, acik = 0, yer = null, izle = null, tepe = 0, dalga = [], kova = 0, kovaG = 0, yercekimi = 9.81, kilit = null;
+const kare = document.createElement("canvas");
+
+const veri = () => { const g = tepe; tepe = 0; return { id: kimlik, sahne: document.querySelector("[name=yer]:checked").value === "sahne", genel: $("genel").checked, sarsinti: Math.min(20, +g.toFixed(2)), ...(yer ?? {}) }; };
+async function yolla(ad, govde) {
+  let r;
+  try { r = await fetch(ad, { method: "POST", signal: AbortSignal.timeout(25000), ...(govde instanceof FormData ? { body: govde } : { body: JSON.stringify(govde), headers: { "Content-Type": "application/json" } }) }); } catch { throw new Error("Bilgisayara ulaşılamıyor"); }
+  if (r.status === 204) return null;
+  const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(typeof b.detail === "string" ? b.detail : "Bir hata oluştu"); return b;
+}
+async function kamera() {
+  akis?.getTracks().forEach((t) => t.stop());
+  akis = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: yon }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  $("video").srcObject = akis; await $("video").play();
+}
+const kameraHatasi = (e) => e.name === "NotAllowedError" ? "Kamera izni verilmedi. Tarayıcı ayarından izin verip yeniden deneyin." : "Kamera açılamadı. Başka bir uygulama kullanıyor olabilir.";
+function sarsinti(e) {
+  const a = e.accelerationIncludingGravity; if (a?.x == null) return;
+  const b = Math.hypot(a.x, a.y, a.z); yercekimi += (b - yercekimi) * 0.02; const s = (b - yercekimi) / 9.81, g = Math.abs(s), n = Math.floor(performance.now() / 50);
+  if (n !== kova) { if (kova) { dalga.push(+Math.max(-20, Math.min(20, kovaG)).toFixed(2)); for (let k = kova + 1; k < n && k < kova + 20; k++) dalga.push(0); if (dalga.length > 120) dalga = dalga.slice(-120); } kova = n; kovaG = 0; }
+  if (g > Math.abs(kovaG)) kovaG = s;
+  tepe = Math.max(tepe, g); $("sars").style.transform = `scaleX(${Math.min(1, g)})`;
+}
+const uyanik = async () => { try { kilit = await navigator.wakeLock?.request("screen"); } catch { /* destek yoksa ekran kapanabilir */ } };
+function gpsYaz() {
+  const s = document.querySelector("[name=yer]:checked").value === "sahne", iyi = s || (yer && yer.dogruluk <= 60);
+  $("gps").textContent = s ? "Sabit nokta" : !yer ? "GPS aranıyor" : `GPS ±${Math.round(yer.dogruluk)} m`; $("gps").classList.toggle("kotu", !iyi);
+}
+
+$("basla").onclick = async () => {
+  $("basla").disabled = true; $("hata").hidden = true;
+  try {
+    if (!navigator.mediaDevices) throw new Error("Bu tarayıcı kamerayı açamıyor. Chrome veya Safari ile deneyin.");
+    if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission().catch(() => {}); // iPhone, dokunuştan hemen sonra sorulmasını ister
+    try { await kamera(); } catch (e) { throw new Error(kameraHatasi(e)); }
+    const b = await yolla("basla", veri());
+    if (!b.cukur) throw new Error("Bilgisayarda çukur modeli kurulu değil.");
+    $("ad").textContent = b.otobus; addEventListener("devicemotion", sarsinti); yer = null; dalga = []; kova = kovaG = 0;
+    if (document.querySelector("[name=yer]:checked").value === "gps") izle = navigator.geolocation.watchPosition(
+      ({ coords: c }) => { yer = { lat: c.latitude, lon: c.longitude, dogruluk: c.accuracy, yon: c.speed > 1.5 && c.heading >= 0 ? c.heading : null }; gpsYaz(); },
+      (e) => { yer = null; gpsYaz(); if (e.code === 1) $("gps").textContent = "Konum izni yok"; }, { enableHighAccuracy: true, maximumAge: 1000 });
+    $("liste").innerHTML = ""; gpsYaz(); uyanik(); $("giris").hidden = true; $("cekim").hidden = false; const benim = ++acik; don(benim); konumYolla(benim);
+  } catch (e) { $("hata").textContent = e.message; $("hata").hidden = false; akis?.getTracks().forEach((t) => t.stop()); } finally { $("basla").disabled = false; }
+};
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+async function konumYolla(benim) { while (benim === acik) { await yolla("konum", { ...veri(), dalga: dalga.splice(0) }).catch(() => {}); await bekle(400); } }
+async function don(benim) {
+  while (benim === acik) {
+    const t = performance.now(), v = $("video");
+    if (v.videoWidth && !document.hidden) try {
+      const s = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight)); kare.width = v.videoWidth * s; kare.height = v.videoHeight * s;
+      kare.getContext("2d").drawImage(v, 0, 0, kare.width, kare.height);
+      const blob = await new Promise((r) => kare.toBlob(r, "image/jpeg", 0.75)), f = new FormData(); f.append("kare", blob, "k.jpg"); f.append("veri", JSON.stringify(veri()));
+      const r = await yolla("kare", f); if (benim !== acik) return; goster(r);
+      $("durum").textContent = yon === "user" ? "Ön kamera içeriyi görüyor" : `İnceleniyor, ${((performance.now() - t) / 1000).toFixed(1).replace(".", ",")} sn`; $("durum").classList.toggle("kotu", yon === "user");
+    } catch (e) { if (benim !== acik) return; $("durum").textContent = e.message; $("durum").classList.add("kotu"); await bekle(1500); }
+    await bekle(Math.max(60, 700 - (performance.now() - t)));
+  }
+}
+function goster(r) {
+  const c = $("ciz"), x = c.getContext("2d"); [c.width, c.height] = r.boyut; x.lineWidth = 6; x.font = "700 30px Barlow, sans-serif"; x.textBaseline = "top";
+  for (const k of r.kutular) { const [a, b, d, e] = k.kutu, y = `${TUR[k.tur]} %${Math.round(k.guven * 100)}`; const renk = { cukur: "#c8321b", cop: "#80600a", cizgi: "#1f5fb8", lamba: "#74389e" }[k.tur]; x.strokeStyle = x.fillStyle = renk; x.strokeRect(a, b, d - a, e - b); const u = Math.max(0, b - 42); x.fillRect(a - 3, u, x.measureText(y).width + 22, 42); x.fillStyle = "#fff"; x.fillText(y, a + 8, u + 6); }
+  const g = r.gorulen, anahtar = g.map((k) => k.tur).join() || (r.taraniyor ? "t" : "-");
+  const tara = !$("genel").checked ? "Yalnız çukura bakılıyor" : r.taraniyor ? "İkinci model de kontrol ediyor, kamerayı sabit tutun" : r.genel ? `Son bakış ${r.genel.saat}` : "Çöp, çizgi ve lamba taraması bekleniyor";
+  const yeni = g.length ? g.map((k) => `<div class="bul" style="--c:var(--${k.tur})"><b>${TUR[k.tur]}!</b><small>Güven %${k.guven}</small></div>`).join("") : `<b>Sorun görünmüyor</b><small>${tara}</small>`;
+  if ($("karar").dataset.a !== anahtar) { $("karar").dataset.a = anahtar; $("karar").innerHTML = yeni; } else if (!g.length) $("karar").innerHTML = yeni;
+  else $("karar").querySelectorAll(".bul small").forEach((s, n) => (s.textContent = `Güven %${g[n].guven}`));
+  $("yersiz").hidden = r.konum;
+  
+  const html = r.bildirilen.slice(-2).map((b) => `<div style="--c:var(--${b.tur})">${TUR[b.tur]} %${b.guven}<small>${b.yeni ? "Haritaya eklendi" : "Önceki kayıtla eşleşti"}${b.sarsinti ? `, sarsıntı ${String(b.sarsinti).replace(".", ",")} g` : ""}</small></div>`).join("");
+  if ($("liste").dataset.h !== html) { $("liste").dataset.h = html; $("liste").innerHTML = html; }
+}
+$("cevir").onclick = async () => { $("cevir").disabled = true; const eski = yon; yon = yon === "user" ? "environment" : "user"; try { await kamera(); } catch { yon = eski; await kamera().catch(() => {}); $("durum").textContent = "Diğer kamera açılamadı"; } $("cevir").disabled = false; };
+$("sabitle").onclick = () => { document.querySelector("[value=sahne]").checked = true; gpsYaz(); $("yersiz").hidden = true; };
+$("dur").onclick = () => { acik++; akis?.getTracks().forEach((t) => t.stop()); if (izle !== null) navigator.geolocation.clearWatch(izle); izle = null; removeEventListener("devicemotion", sarsinti); kilit?.release?.(); $("liste").dataset.h = $("karar").dataset.a = ""; $("karar").innerHTML = ""; $("yersiz").hidden = true; $("cekim").hidden = true; $("giris").hidden = false; };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("cekim").hidden) { uyanik(); if (akis?.getVideoTracks()[0]?.readyState === "ended") kamera().catch(() => {}); } });
+</script>
+</body>
+</html>

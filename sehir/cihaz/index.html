@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<title>YOLİZİ Cihaz · canlı prototip</title>
+<style>
+  :root{--bg:#14181f;--card:#1d232d;--line:#2c3440;--tx:#eef1f5;--mut:#93a1b5;--acc:#e8532e;--ok:#3ddc97;--am:#ffb347;--bad:#ff4d6d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.5px}.logo b{color:var(--acc)}
+  .pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#2a3140;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+  .pill.ok{background:rgba(61,220,151,.15);color:var(--ok)}.pill.bad{background:rgba(255,77,109,.15);color:var(--bad)}.pill.am{background:rgba(255,179,71,.15);color:var(--am)}
+  main{padding:0 12px 30px;display:grid;gap:10px;max-width:560px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .card h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center}
+  #camWrap{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+  #cam{width:100%;height:100%;display:block;object-fit:cover}
+  #camTxt{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:20px;font-size:14px}
+  .kvkk{position:absolute;left:8px;bottom:8px;font-size:11px;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:8px;color:#cfe}
+  #big{position:absolute;right:8px;top:8px;font-weight:800;font-size:13px;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.5)}
+  button{font:inherit;border:0;border-radius:12px;padding:13px 14px;background:#2a3140;color:var(--tx);font-weight:600;cursor:pointer}
+  button.pri{background:var(--acc);color:#fff;font-size:17px;width:100%;padding:16px}
+  button:disabled{opacity:.5}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv span{color:var(--mut)}
+  canvas#vib{width:100%;height:110px;display:block}
+  pre{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-all;color:#cfd6e0;max-height:240px;overflow:auto}
+  label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+  input[type=text],input[type=number]{font:inherit;background:#12161d;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 10px;width:100%}
+  input[type=range]{width:100%}
+  details summary{cursor:pointer;color:var(--mut);font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #log{display:grid;gap:6px;font-size:13px}
+  #log div{padding:6px 8px;border-radius:8px;background:#151a22;border-left:3px solid var(--line)}
+  #log div.ok{border-color:var(--ok)}#log div.bad{border-color:var(--bad)}#log div.am{border-color:var(--am)}
+  .flash{animation:fl .8s}@keyframes fl{from{box-shadow:0 0 0 4px var(--acc)}to{box-shadow:0 0 0 0 transparent}}
+  .note{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><div class="logo">YOL<b>İZİ</b> cihaz</div><span class="pill am" id="mode">canlı prototip</span><span class="pill" id="mq" style="margin-left:auto">bağlı değil</span></header>
+<main>
+  <div class="card" id="startCard">
+    <p style="margin:0 0 10px">Bu telefon, otobüsün tavanındaki YOLİZİ kutusu gibi çalışır. Kamera çukuru, taşan çöpü ve silik çizgiyi görür, titreşim sensörü sarsıntıyı hisseder, GPS konumu verir. Buluta görüntü gitmez, yalnızca küçük ve imzalı bir mesaj gider. (Jüri demosu için kamera, yüzleri bulanık hâliyle simülasyon ekranında da gösterilir; ayarlardan kapatılabilir.)</p>
+    <button class="pri" id="start">Cihazı başlat</button>
+    <p class="note" id="startNote" style="margin:8px 0 0">Kamera, hareket sensörü ve konum için izin istenecek.</p>
+  </div>
+
+  <div class="card">
+    <h3>Kamera · yapay zekâ <span id="fps" class="pill">-</span></h3>
+    <div id="camWrap"><canvas id="cam"></canvas><div id="camTxt">Kamera kapalı</div><div id="big"></div><div class="kvkk" id="kvkk">Yüzler cihazda bulanıklaştırılır · görüntü dışarı çıkmaz</div></div>
+    <div class="row" style="margin-top:8px;font-size:13px"><span class="note" style="flex:1">Tanınanlar: <b style="color:#e8532e">çukur</b>, <b style="color:#2fbf7f">taşan çöp</b> , <b style="color:#3b82f6">silik çizgi</b> (kendi eğittiğimiz yapay zekâ)</span><span class="pill" id="lineTxt">çizgi: -</span></div>
+    <div class="row" style="margin-top:8px"><label style="flex:1">Ya da fotoğraf seç (kamera yoksa)<input type="file" id="pic" accept="image/*"></label></div>
+  </div>
+
+  <div class="card">
+    <h3>Titreşim sensörü <span id="gNow" class="pill">- g</span></h3>
+    <canvas id="vib"></canvas>
+    <p class="note" style="margin:6px 0 0">Telefonu kısa ve sert sarsarsan otobüsün çukura girmesi gibi algılanır.</p>
+  </div>
+
+  <div class="card">
+    <h3>Durum</h3>
+    <div class="kv">
+      <span>Cihaz</span><b id="kvDev">-</b>
+      <span>Oda kodu</span><b id="kvOda">-</b>
+      <span>Eşleşen araç</span><b id="kvArac">-</b>
+      <span>Konum</span><b id="kvGps">bekleniyor</b>
+      <span>Gönderilen</span><b id="kvSent">0 olay · 0 B</b>
+    </div>
+    <div style="margin-top:10px"><label style="color:var(--tx);font-weight:600">Eşleşen araç (simülasyondaki hat ve araç)<select id="arac" style="font:inherit;background:#12161d;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 10px;width:100%"></select></label></div>
+  </div>
+
+  <div class="card">
+    <h3>Diğer sorunlar</h3>
+    <div class="grid2" id="manual"><button data-t="garbage">🗑️ Taşan çöp</button><button data-t="lamp">💡 Bozuk lamba</button><button data-t="line">〰️ Silik çizgi</button><button data-t="sign">⚠️ Hasarlı tabela</button></div>
+    <p class="note" style="margin:8px 0 0">Çukur, taşan çöp ve silik çizgi kameradan kendiliğinden gönderilir. Bu düğmeler yedek: lamba ve tabela için model yok, düğmeyle gönderilenlerde mesajda <b>kaynak: elle</b> yazar.</p>
+  </div>
+
+  <div class="card"><h3>Gönderilenler</h3><div id="log"><div>Henüz olay yok.</div></div></div>
+  <div class="card"><h3>Buluta giden son mesaj (MQTT)</h3><pre id="last">-</pre></div>
+
+  <div class="card">
+    <details><summary>Ayarlar</summary>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <div class="grid2"><label>Oda kodu<input type="text" id="oda" inputmode="numeric"></label><label>Cihaz adı<input type="text" id="dev"></label></div>
+        <label>MQTT sunucusu (WebSocket)<input type="text" id="broker"></label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lineOn"> Silik çizgi kontrolü</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="camOn"> Kamerayı simülasyon ekranında göster (demo; yüzler bulanık küçük kareler)</label>
+        <label>Kamera eşiği <b id="cThrV"></b><input type="range" id="cThr" min="0.2" max="0.9" step="0.05"></label>
+        <label>Sarsıntı eşiği (g) <b id="vThrV"></b><input type="range" id="vThr" min="0.2" max="2" step="0.05"></label>
+        <button id="save">Kaydet ve yeniden bağlan</button>
+        <p class="note">Model: takımın eğittiği YOLOv8s, üç sınıf (çukur, taşmış çöp, silinmiş çizgi). 9.756 fotoğrafla eğitildi (RDD2022, potholes_garbage, Garbage Bin Status), telefonda ONNX Runtime ile çalışır. Yüz bulanıklaştırma: MediaPipe yüz algılayıcı. İmza: HMAC-SHA256 (demo anahtarı oda koduna bağlı; üründe her cihaza ayrı anahtar).</p>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const LS = (k, d) => localStorage.getItem('yolizi-cihaz-' + k) ?? d;
+const cfg = {
+  oda: Q.get('oda') || LS('oda', String(1000 + Math.floor(Math.random() * 9000))),
+  dev: Q.get('cihaz') || LS('dev', 'telefon-' + Math.random().toString(36).slice(2, 6)),
+  broker: Q.get('broker') || LS('broker', 'wss://broker.hivemq.com:8884/mqtt'),
+  arac: Q.get('arac') || LS('arac', 'otobus-29-1'),
+  cThr: +LS('cThr', .40), vThr: +LS('vThr', .7), line: LS('line', '1') === '1', yayin: LS('yayin', '1') === '1'
+};
+const ARACLAR = [["otobus-29-1", "Hat 29 · 1. araç · YENİ TERMİNAL - KAMPÜS", "Otobüs hatları"], ["otobus-29-2", "Hat 29 · 2. araç · YENİ TERMİNAL - KAMPÜS", "Otobüs hatları"], ["otobus-24k-1", "Hat 24K · 1. araç · KAMPÜS-KORUCUK", "Otobüs hatları"], ["otobus-24k-2", "Hat 24K · 2. araç · KAMPÜS-KORUCUK", "Otobüs hatları"], ["otobus-16k-1", "Hat 16K · 1. araç · K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS", "Otobüs hatları"], ["otobus-16k-2", "Hat 16K · 2. araç · K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS", "Otobüs hatları"], ["otobus-20a-1", "Hat 20A · 1. araç · SERDİVAN AVM- BEŞKÖPRÜ-KAMPÜS", "Otobüs hatları"], ["otobus-26-1", "Hat 26 · 1. araç · YENİ ATATÜRK STADYUMU- DEMOKRASİ MEYDANI-SERDİVAN HAST. - KAMPÜS", "Otobüs hatları"], ["otobus-19k-1", "Hat 19K · 1. araç · SAKARYAPARK - KAMPÜS", "Otobüs hatları"], ["otobus-19s-1", "Hat 19S · 1. araç · ORTA GARAJ - ÇARK - SİVRİTEPE", "Otobüs hatları"], ["otobus-4-1", "Hat 4 · 1. araç · KAMPÜS - SAKARYAPARK", "Otobüs hatları"], ["otobus-2-1", "Hat 2 · 1. araç · ORTA GARAJ - HIZIR İLYAS", "Otobüs hatları"], ["otobus-15-1", "Hat 15 · 1. araç · ATATÜRK STADYUMU - KAMPÜS", "Otobüs hatları"], ["otobus-27-1", "Hat 27 · 1. araç · O. GARAJ - ATSO - KAMPÜS", "Otobüs hatları"], ["otobus-17-1", "Hat 17 · 1. araç · GÜNEŞLER - ADATIP - ŞİMŞEK EVLER", "Otobüs hatları"], ["otobus-14-1", "Hat 14 · 1. araç · ORTA GARAJ - LOJMANLAR - YAZLIK", "Otobüs hatları"], ["otobus-6-1", "Hat 6 · 1. araç · O.GARAJ - OTUZİKİEVLER - BEŞKÖPRÜ - KAMPÜS", "Otobüs hatları"], ["otobus-12-1", "Hat 12 · 1. araç · YAZLIK - KAMPÜS - ESENTEPE", "Otobüs hatları"], ["otobus-18-1", "Hat 18 · 1. araç · ZİRAİ ALETLER - ADATIP - YILDIZ", "Otobüs hatları"], ["otobus-7-1", "Hat 7 · 1. araç · D. MEYDANI - YILDIZTEPE - Y. TERMİNAL", "Otobüs hatları"], ["otobus-m1-1", "Hat M1 · 1. araç · GAR MEYDANI - KORUCUK", "Otobüs hatları"], ["cop-1", "Çöp kamyonu 1", "Diğer belediye araçları"], ["cop-2", "Çöp kamyonu 2", "Diğer belediye araçları"], ["zabita-1", "Zabıta 1", "Diğer belediye araçları"], ["zabita-2", "Zabıta 2", "Diğer belediye araçları"], ["ekip-1", "Onarım ekibi 1", "Diğer belediye araçları"]];
+function fillArac(){
+  const sel = $('arac'), grp = {};
+  for (const [id, ad, g] of ARACLAR) (grp[g] = grp[g] || []).push(`<option value="${id}">${ad.replace(/</g, '')}</option>`);
+  if (cfg.arac && !ARACLAR.some(a => a[0] === cfg.arac)) (grp['Diğer'] = grp['Diğer'] || []).push(`<option value="${cfg.arac.replace(/[^a-z0-9-]/gi, '')}">${cfg.arac.replace(/[^a-z0-9-]/gi, '')}</option>`);
+  sel.innerHTML = Object.entries(grp).map(([g, o]) => `<optgroup label="${g}">${o.join('')}</optgroup>`).join('');
+  sel.value = cfg.arac;
+}
+const BB = {w: 30.322, e: 30.442, s: 40.736, n: 40.792};              // 3D şehrin kapsadığı alan
+const FALLBACK = {lat: 40.74215, lon: 30.33080};                       // SAÜ Esentepe (etkinlik yeri)
+const MODEL_URL = Q.get('model') || 'model/yolizi.onnx';
+const IMG = 416;   // modelin girdi boyu
+function fillCfg(){ $('oda').value = cfg.oda; $('dev').value = cfg.dev; $('broker').value = cfg.broker; $('cThr').value = cfg.cThr; $('vThr').value = cfg.vThr; $('lineOn').checked = cfg.line; $('camOn').checked = cfg.yayin; kvkkTxt(); $('cThrV').textContent = '%' + Math.round(cfg.cThr * 100); $('vThrV').textContent = cfg.vThr.toFixed(2); $('kvDev').textContent = cfg.dev; $('kvOda').textContent = cfg.oda; fillArac(); const A = ARACLAR.find(a => a[0] === cfg.arac); $('kvArac').textContent = A ? A[1] : (cfg.arac || 'yok (GPS konumu kullanılır)'); }
+fillCfg();
+function kvkkTxt(){ $('kvkk').textContent = cfg.yayin ? 'Yüzler cihazda bulanıklaştırılır · demo: bu görüntü simülasyon ekranına da gider' : 'Yüzler cihazda bulanıklaştırılır · görüntü dışarı çıkmaz'; }
+$('camOn').onchange = e => { cfg.yayin = e.target.checked; localStorage.setItem('yolizi-cihaz-yayin', cfg.yayin ? '1' : '0'); kvkkTxt(); };
+$('lineOn').onchange = e => { cfg.line = e.target.checked; localStorage.setItem('yolizi-cihaz-line', cfg.line ? '1' : '0'); if (!cfg.line) $('lineTxt').textContent = 'çizgi: kapalı'; };
+$('arac').onchange = e => { cfg.arac = e.target.value; localStorage.setItem('yolizi-cihaz-arac', cfg.arac); fillCfg(); log('Eşleşen araç: ' + $('kvArac').textContent, 'ok'); };
+$('cThr').oninput = e => { cfg.cThr = +e.target.value; fillCfg(); };
+$('vThr').oninput = e => { cfg.vThr = +e.target.value; fillCfg(); };
+$('save').onclick = () => { cfg.oda = $('oda').value.trim() || cfg.oda; cfg.dev = $('dev').value.trim() || cfg.dev; cfg.broker = $('broker').value.trim(); cfg.arac = $('arac').value.trim().toLowerCase().replace(/\s+/g, '-'); for (const k of ['oda', 'dev', 'broker', 'arac', 'cThr', 'vThr']) localStorage.setItem('yolizi-cihaz-' + k, cfg[k]); fillCfg(); connectMqtt(); };
+for (const k of ['oda', 'dev', 'arac']) localStorage.setItem('yolizi-cihaz-' + k, cfg[k]);
+
+function log(t, cls = ''){ const l = $('log'); if (l.firstChild && l.firstChild.textContent === 'Henüz olay yok.') l.innerHTML = ''; const d = document.createElement('div'); d.className = cls; d.textContent = new Date().toLocaleTimeString('tr-TR') + ' · ' + t; l.prepend(d); while (l.children.length > 8) l.lastChild.remove(); }
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+
+/* ---------- MQTT ---------- */
+let client = null;
+async function connectMqtt(){
+  try {
+    if (!window.mqtt) await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js');
+    if (client){ client.end(true); client = null; }
+    $('mq').textContent = 'bağlanıyor'; $('mq').className = 'pill am';
+    client = mqtt.connect(cfg.broker, {clientId: 'yolizi-' + cfg.dev + '-' + Math.random().toString(16).slice(2, 6), reconnectPeriod: 3000, connectTimeout: 8000});
+    client.on('connect', () => { $('mq').textContent = 'MQTT bağlı'; $('mq').className = 'pill ok'; log('Buluta bağlandı: ' + cfg.broker.replace(/^wss?:\/\//, ''), 'ok'); });
+    client.on('reconnect', () => { $('mq').textContent = 'yeniden bağlanıyor'; $('mq').className = 'pill am'; });
+    client.on('error', e => { $('mq').textContent = 'bağlantı hatası'; $('mq').className = 'pill bad'; });
+    client.on('offline', () => { $('mq').textContent = 'çevrimdışı'; $('mq').className = 'pill bad'; });
+  } catch (e) { $('mq').textContent = 'MQTT yüklenemedi'; $('mq').className = 'pill bad'; }
+}
+
+/* ---------- imza ---------- */
+const enc = new TextEncoder();
+let keyP = null;
+async function sign(text){
+  keyP ||= crypto.subtle.importKey('raw', enc.encode('yolizi-demo-' + cfg.oda), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', await keyP, enc.encode(text));
+  return [...new Uint8Array(sig)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------- konum ---------- */
+let gps = null;
+function startGps(){
+  if (!navigator.geolocation){ $('kvGps').textContent = 'yok · varsayılan konum'; return; }
+  navigator.geolocation.watchPosition(p => {
+    gps = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy};
+    const inCity = gps.lat > BB.s && gps.lat < BB.n && gps.lon > BB.w && gps.lon < BB.e;
+    $('kvGps').textContent = `${gps.lat.toFixed(5)}, ${gps.lon.toFixed(5)} · ±${Math.round(gps.acc)} m${inCity ? '' : ' · Sakarya dışı'}`;
+  }, () => { $('kvGps').textContent = 'izin yok · varsayılan konum (SAÜ)'; }, {enableHighAccuracy: true, maximumAge: 2000, timeout: 15000});
+}
+function where(){
+  if (gps && gps.lat > BB.s && gps.lat < BB.n && gps.lon > BB.w && gps.lon < BB.e) return {lat: gps.lat, lon: gps.lon, src: 'gps', acc: Math.round(gps.acc)};
+  // Sakarya dışındaysa ya da GPS yoksa: etkinlik yerine (SAÜ) yakın, her olayda biraz farklı bir nokta
+  const a = Math.random() * 6.28, r = 40 + Math.random() * 160;
+  return {lat: FALLBACK.lat + Math.sin(a) * r / 111320, lon: FALLBACK.lon + Math.cos(a) * r / 84340, src: gps ? 'gps_alan_disi' : 'varsayilan', acc: null};
+}
+
+/* ---------- titreşim ---------- */
+const vib = [], VN = 180;
+let vibPeak = 0, vibPeakT = 0, lastVibEvent = 0;
+function onMotion(e){
+  const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
+  const g = Math.hypot(a.x, a.y, a.z) / 9.81;
+  const dev = e.acceleration && e.acceleration.x != null ? Math.hypot(e.acceleration.x, e.acceleration.y, e.acceleration.z) / 9.81 : Math.abs(g - 1);
+  vib.push(dev); if (vib.length > VN) vib.shift();
+  const now = performance.now();
+  if (dev > vibPeak || now - vibPeakT > 1500){ vibPeak = dev; vibPeakT = now; }
+  if (dev >= cfg.vThr && now - lastVibEvent > 1200){ lastVibEvent = now; trigger('titresim', null, dev); }
+}
+function drawVib(){
+  const c = $('vib'), w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+  if (c.width !== Math.round(w * dpr)){ c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const max = Math.max(2, cfg.vThr * 1.6), Y = g => h - 6 - Math.min(1, g / max) * (h - 14);
+  x.setLineDash([4, 4]); x.strokeStyle = '#ffb347'; x.beginPath(); x.moveTo(0, Y(cfg.vThr)); x.lineTo(w, Y(cfg.vThr)); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#ffb347'; x.font = '11px system-ui'; x.fillText('eşik ' + cfg.vThr.toFixed(2) + ' g', w - 70, Y(cfg.vThr) - 4);
+  x.strokeStyle = '#e8532e'; x.lineWidth = 2; x.beginPath(); vib.forEach((g, k) => { const px = k / (VN - 1) * w; k ? x.lineTo(px, Y(g)) : x.moveTo(px, Y(g)); }); x.stroke();
+  $('gNow').textContent = (vib.length ? vib[vib.length - 1] : 0).toFixed(2) + ' g';
+}
+
+/* ---------- kamera + model ---------- */
+let session = null, faceDet = null, video = null, busy = false, lastCam = {c: 0, t: 0}, camStreak = 0, fpsN = 0, fpsT = performance.now(), dets = [], faces = [];
+async function loadModel(){
+  if (!window.ort) await loadScript('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js');
+  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+  ort.env.wasm.numThreads = 1;
+  session = await ort.InferenceSession.create(MODEL_URL, {executionProviders: ['wasm']});
+}
+async function loadFaces(){
+  try {
+    const v = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const fs = await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    faceDet = await v.FaceDetector.createFromOptions(fs, {baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'}, runningMode: 'IMAGE', minDetectionConfidence: .5});
+  } catch (e) { log('Yüz algılayıcı yüklenemedi; önizleme tamamen bulanık gösterilecek', 'am'); faceDet = 'blurall'; }
+}
+const pre = document.createElement('canvas'); pre.width = pre.height = IMG;
+async function infer(src, sw, sh){
+  const s = Math.min(IMG / sw, IMG / sh), nw = Math.round(sw * s), nh = Math.round(sh * s), ox = (IMG - nw) / 2, oy = (IMG - nh) / 2;
+  const px = pre.getContext('2d', {willReadFrequently: true}); px.fillStyle = '#727272'; px.fillRect(0, 0, IMG, IMG); px.drawImage(src, ox, oy, nw, nh);
+  const d = px.getImageData(0, 0, IMG, IMG).data, N = IMG * IMG, f = new Float32Array(3 * N);
+  for (let i = 0; i < N; i++){ f[i] = d[4 * i] / 255; f[N + i] = d[4 * i + 1] / 255; f[2 * N + i] = d[4 * i + 2] / 255; }
+  const out = await session.run({[session.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, IMG, IMG])});
+  const o = out[session.outputNames[0]], A = o.dims[2], NC = o.dims[1] - 4, D = o.data, boxes = [];
+  for (let i = 0; i < A; i++){
+    let c = 0, k = 0; for (let j = 0; j < NC; j++){ const v = D[(4 + j) * A + i]; if (v > c){ c = v; k = j; } }
+    if (c < .25) continue; const cx = D[i], cy = D[A + i], w = D[2 * A + i], h = D[3 * A + i];
+    boxes.push({x: (cx - w / 2 - ox) / s, y: (cy - h / 2 - oy) / s, w: w / s, h: h / s, c, k});
+  }
+  boxes.sort((a, b) => b.c - a.c);
+  const keep = [];
+  for (const b of boxes){ if (keep.every(q => q.k !== b.k || iou(q, b) < .45)) keep.push(b); if (keep.length >= 10) break; }
+  lineSt = lineScore(d, ox, oy, nw, nh, s);
+  return keep;
+}
+/* Silik çizgi: yapay zekâ değil, kural tabanlı görüntü işleme.
+   Görüntünün alt-orta bölgesinde (yolun olduğu yer) her satırda çevresinden parlak, ince bir şerit arar,
+   şeridin satırdan satıra sürekli olup olmadığına ve asfalta göre ne kadar parlak olduğuna (kontrast) bakar.
+   Çizgi var ama kontrastı düşükse "silik" der. */
+// Sıra modelin sınıf sırasıdır: 0 çukur, 1 taşmış çöp, 2 silinmiş çizgi. min: o tür için en düşük güven
+const CLS = [{ad: 'çukur', tur: 'pothole', col: '#e8532e', min: 0}, {ad: 'taşan çöp', tur: 'garbage', col: '#2fbf7f', min: 0}, {ad: 'silik çizgi', tur: 'line', col: '#3b82f6', min: 0}];
+const gecer = b => b.c >= Math.max(cfg.cThr, (CLS[b.k] || CLS[0]).min);
+let lineSt = null, lineStreak = 0, cizStreak = 0, garbStreak = 0, lastAuto = {};
+function lineScore(d, ox, oy, nw, nh, sc){
+  const W = IMG, y0 = Math.round(oy + nh * .55), y1 = Math.round(oy + nh * .97), x0 = Math.round(ox + nw * .08), x1 = Math.round(ox + nw * .92), H = 12, B = 2;
+  const rows = [], g = new Float32Array(W), sm = new Float32Array(W), cs = new Float32Array(W + 1), rd = new Float32Array(W);
+  let satS = 0, briS = 0, n = 0;
+  for (let y = y0; y + 3 < y1; y += 4){
+    for (let x = x0; x < x1; x++){ let v = 0; for (let k = 0; k < 4; k++){ const i = 4 * ((y + k) * W + x), r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); v += .299 * r + .587 * gg + .114 * b; satS += mx ? (mx - mn) / mx : 0; n++; } g[x] = v / 4; briS += v; }
+    cs[x0] = 0; for (let x = x0; x < x1; x++) cs[x + 1] = cs[x] + g[x];
+    for (let x = x0 + B; x < x1 - B; x++) sm[x] = (cs[x + B + 1] - cs[x - B]) / (2 * B + 1);
+    const mean = (cs[x1] - cs[x0]) / (x1 - x0), ab = [];
+    let best = 0, bx = -1;
+    for (let x = x0 + H; x < x1 - H; x++){ const L = (cs[x - 3] - cs[x - H]) / (H - 3), Rr = (cs[x + H + 1] - cs[x + 4]) / (H - 3); rd[x] = sm[x] - Math.max(L, Rr); ab.push(Math.abs(rd[x])); if (rd[x] > best){ best = rd[x]; bx = x; } }
+    ab.sort((p, q) => p - q); const sig = (ab[ab.length >> 1] || 1) * 1.48 + .5;
+    rows.push({y: y + 2, r: best, x: bx, m: mean, z: best / sig});
+  }
+  const sat = satS / n, bri = briS / n, road = sat < .25 && bri > 35 && bri < 210;
+  const cand = rows.filter(q => q.z > 3.2);
+  let cont = 0; for (let i = 1; i < cand.length; i++) if (Math.abs(cand[i].x - cand[i - 1].x) < 12) cont++;
+  const frac = cand.length / rows.length, contF = cand.length > 1 ? cont / (cand.length - 1) : 0;
+  const cons = cand.map(q => q.r / (q.m + 10)).sort((a, b) => a - b), kon = cons.length ? cons[cons.length >> 1] : 0;
+  const var_ = frac > .45 && contF > .6;
+  let durum = 'yol görünmüyor', guven = 0;
+  if (road){ if (!var_) durum = 'çizgi bulunamadı'; else if (kon >= .32) durum = 'çizgi net'; else { durum = 'silik çizgi'; guven = Math.min(.95, .55 + (.32 - kon) * 2); } }
+  const map = q => ({x: (q.x - ox) / sc, y: (q.y - oy) / sc});
+  return {road, var: var_, kon, frac, contF, netlik: Math.min(100, Math.round(kon / .5 * 100)), durum, guven, pts: var_ ? cand.map(map) : [],
+    roi: [map({x: x0, y: y0}), map({x: x1, y: y1})]};
+}
+const iou = (a, b) => { const x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y), x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h), i = Math.max(0, x2 - x1) * Math.max(0, y2 - y1); return i / (a.w * a.h + b.w * b.h - i); };
+/* ---------- demo önizleme: çizilmiş (yüzleri bulanık) kamera karesi küçültülüp simülasyona gider ---------- */
+let camAt = 0, frAt = 0; const fr = document.createElement('canvas');
+function sendFrame(force){
+  if (!cfg.yayin || !client || !client.connected) return;
+  const now = performance.now(), c = $('cam');
+  if (!c.width || now - camAt > 15000) return;
+  if (!force && now - frAt < (video ? 400 : 1000)) return;
+  frAt = now; fr.width = 320; fr.height = Math.round(320 * c.height / c.width);
+  fr.getContext('2d').drawImage(c, 0, 0, fr.width, fr.height);
+  const jpg = fr.toDataURL('image/jpeg', .6).split(',')[1];
+  client.publish(`yolizi/${cfg.oda}/${cfg.dev}/goruntu`, JSON.stringify({cihaz: cfg.dev, ...(cfg.arac ? {arac: cfg.arac} : {}), jpg}), {qos: 0});
+}
+setInterval(() => sendFrame(false), 200);
+function draw(src, sw, sh){
+  camAt = performance.now();
+  const c = $('cam'), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  const x = c.getContext('2d'), s = Math.max(w / sw, h / sh), ox = (w - sw * s) / 2, oy = (h - sh * s) / 2;
+  x.filter = faceDet === 'blurall' ? 'blur(10px)' : 'none'; x.drawImage(src, ox, oy, sw * s, sh * s); x.filter = 'none';
+  for (const f of faces){ // KVKK: yüzler önizlemede de bulanık
+    const r = [ox + f.x * s, oy + f.y * s, f.w * s, f.h * s];
+    x.save(); x.beginPath(); x.rect(...r); x.clip(); x.filter = 'blur(14px)'; x.drawImage(src, ox, oy, sw * s, sh * s); x.restore();
+    x.strokeStyle = 'rgba(160,220,255,.8)'; x.setLineDash([4, 3]); x.strokeRect(...r); x.setLineDash([]);
+  }
+  if (lineSt && cfg.line){
+    const [a, b] = lineSt.roi; x.setLineDash([5, 4]); x.lineWidth = 1.5; x.strokeStyle = 'rgba(154,167,184,.7)'; x.strokeRect(ox + a.x * s, oy + a.y * s, (b.x - a.x) * s, (b.y - a.y) * s); x.setLineDash([]);
+    x.fillStyle = lineSt.durum === 'silik çizgi' ? '#ffb347' : '#9fe8ff';
+    for (const q of lineSt.pts) x.fillRect(ox + q.x * s - 2, oy + q.y * s - 2, 4, 4);
+  }
+  for (const b of dets){
+    const C = CLS[b.k] || CLS[0], ok = gecer(b); x.lineWidth = 3; x.strokeStyle = ok ? C.col : 'rgba(255,179,71,.7)';
+    x.strokeRect(ox + b.x * s, oy + b.y * s, b.w * s, b.h * s);
+    x.fillStyle = ok ? C.col : 'rgba(255,179,71,.85)'; x.font = '700 13px system-ui';
+    const t = C.ad + ' %' + Math.round(b.c * 100); x.fillRect(ox + b.x * s, oy + b.y * s - 20, x.measureText(t).width + 10, 20); x.fillStyle = '#fff'; x.fillText(t, ox + b.x * s + 5, oy + b.y * s - 6);
+  }
+  const best = dets[0], C = best && (CLS[best.k] || CLS[0]);
+  $('big').textContent = best ? C.ad + ' %' + Math.round(best.c * 100) : 'sorun yok'; $('big').style.background = best && gecer(best) ? C.col : 'rgba(0,0,0,.5)';
+  if (lineSt && cfg.line){ $('lineTxt').textContent = lineSt.durum + (lineSt.var && lineSt.road ? ' · netlik %' + lineSt.netlik : ''); $('lineTxt').className = 'pill ' + (lineSt.durum === 'silik çizgi' ? 'am' : lineSt.durum === 'çizgi net' ? 'ok' : ''); }
+}
+async function analyse(src, sw, sh){
+  if (busy || !session) return; busy = true;
+  try {
+    dets = await infer(src, sw, sh);
+    if (faceDet && faceDet !== 'blurall'){ try { faces = faceDet.detect(src).detections.map(d => ({x: d.boundingBox.originX, y: d.boundingBox.originY, w: d.boundingBox.width, h: d.boundingBox.height})); } catch (e) {} }
+    const pot = dets.find(b => b.k === 0), gar = dets.find(b => b.k === 1), ciz = dets.find(b => b.k === 2);
+    if (pot && gecer(pot)){ camStreak++; lastCam = {c: pot.c, t: performance.now()}; if (camStreak >= 2) trigger('kamera', pot.c, null); } else camStreak = 0;
+    if (gar && gecer(gar)){ if (++garbStreak >= 2) autoSend('garbage', gar.c); } else garbStreak = 0;
+    // Çizgi: önce eğitilmiş model, o görmezse kural tabanlı kontrast ölçümü
+    if (cfg.line && ciz && gecer(ciz)){ if (++cizStreak >= 2) autoSend('line', ciz.c, 'kamera'); } else cizStreak = 0;
+    if (cfg.line && !ciz && lineSt && lineSt.durum === 'silik çizgi'){ if (++lineStreak >= 4) autoSend('line', lineSt.guven, 'kamera-goruntu-isleme'); } else lineStreak = 0;
+    fpsN++; const now = performance.now(); if (now - fpsT > 2000){ $('fps').textContent = (fpsN * 1000 / (now - fpsT)).toFixed(1) + ' kare/sn'; fpsN = 0; fpsT = now; }
+  } catch (e) { console.error(e); log('Model hatası: ' + e.message, 'bad'); }
+  busy = false;
+}
+function camLoop(){
+  if (video && video.readyState >= 2){ draw(video, video.videoWidth, video.videoHeight); analyse(video, video.videoWidth, video.videoHeight); }
+  drawVib();
+  requestAnimationFrame(camLoop);
+}
+$('pic').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!session){ $('camTxt').textContent = 'Model yükleniyor…'; await loadModel(); if (!faceDet) await loadFaces(); }
+  const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
+  if (video){ video.srcObject?.getTracks().forEach(t => t.stop()); video = null; }
+  $('camTxt').style.display = 'none'; camStreak = 1; garbStreak = 1; cizStreak = 1; lineStreak = 3;
+  dets = []; draw(im, im.naturalWidth, im.naturalHeight);
+  busy = false; await analyse(im, im.naturalWidth, im.naturalHeight); draw(im, im.naturalWidth, im.naturalHeight);
+};
+
+/* ---------- olay birleştirme ve gönderme ---------- */
+let sayac = +LS('sayac', 0), sent = 0, bytes = 0, lastSend = 0, pending = null;
+function trigger(kind, camC, vibG){
+  const now = performance.now();
+  // iki kanıt 2,5 sn içinde gelirse tek olayda birleşir
+  if (pending){ if (kind === 'kamera') pending.cam = Math.max(pending.cam || 0, camC); else pending.vib = Math.max(pending.vib || 0, vibG); return; }
+  if (now - lastSend < 5000) return;
+  pending = {cam: kind === 'kamera' ? camC : (now - lastCam.t < 2500 ? lastCam.c : null), vib: kind === 'titresim' ? vibG : (now - vibPeakT < 2500 && vibPeak >= cfg.vThr ? vibPeak : null)};
+  setTimeout(flush, 1200);
+}
+function autoSend(tur, c, kaynak = 'kamera'){
+  const now = performance.now(); if (now - (lastAuto[tur] || -1e9) < 8000) return;
+  lastAuto[tur] = now; garbStreak = lineStreak = cizStreak = 0;
+  publish(tur, kaynak, c, c, null);
+}
+async function flush(){
+  const p = pending; pending = null; lastSend = performance.now(); camStreak = 0;
+  const pc = p.cam || 0, pv = p.vib ? .55 : 0, guven = 1 - (1 - pc) * (1 - pv);
+  const kaynak = p.cam && p.vib ? 'kamera+titresim' : p.cam ? 'kamera' : 'titresim';
+  return publish('pothole', kaynak, guven, p.cam, p.vib);
+}
+const TUR = {pothole: 'Çukur', garbage: 'Taşan çöp', lamp: 'Bozuk lamba', line: 'Silik çizgi', sign: 'Hasarlı tabela'};
+document.getElementById('manual').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) publish(b.dataset.t, 'elle', .9, null, null); });
+async function publish(tur, kaynak, guven, camC, vibG){
+  const L = where();
+  const msg = {cihaz: cfg.dev, ...(cfg.arac ? {arac: cfg.arac} : {}), tur, olay: 'tespit', kaynak, konum: [+L.lat.toFixed(6), +L.lon.toFixed(6)], konum_kaynak: L.src, ...(L.acc ? {konum_hassasiyet_m: L.acc} : {}),
+    guven: +guven.toFixed(2), kamera_guven: camC ? +camC.toFixed(2) : null, titresim_g: vibG ? +vibG.toFixed(2) : null, zaman: new Date().toISOString(), sayac: ++sayac};
+  localStorage.setItem('yolizi-cihaz-sayac', sayac);
+  msg.imza = await sign(JSON.stringify(msg));
+  const txt = JSON.stringify(msg), topic = `yolizi/${cfg.oda}/${cfg.dev}/olay`;
+  $('last').textContent = topic + '\n' + JSON.stringify(msg, null, 1);
+  const name = {kamera: 'Kamera ' + TUR[tur].toLocaleLowerCase('tr') + ' gördü', titresim: 'Sarsıntı hissedildi', 'kamera+titresim': 'Kamera ve sarsıntı birlikte', 'kamera-goruntu-isleme': 'Kamera silik çizgi ölçtü', elle: TUR[tur] + ' (düğmeyle)'}[kaynak];
+  if (kaynak !== 'elle' && kaynak !== 'titresim') sendFrame(true);   // tespit anındaki kare olaydan hemen önce gider
+  if (client && client.connected){ client.publish(topic, txt, {qos: 1}); sent++; bytes += txt.length; log(`${name} · %${Math.round(guven * 100)} · ${txt.length} B gönderildi`, 'ok'); }
+  else log(`${name} · %${Math.round(guven * 100)} · bağlantı yok, gönderilemedi`, 'bad');
+  $('kvSent').textContent = `${sent} olay · ${bytes} B`;
+  document.querySelectorAll('.card')[1].classList.remove('flash'); void document.body.offsetWidth; document.querySelectorAll('.card')[1].classList.add('flash');
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+setInterval(() => { if (client && client.connected) client.publish(`yolizi/${cfg.oda}/${cfg.dev}/durum`, JSON.stringify({cihaz: cfg.dev, cevrimici: true, gps: gps ? 'var' : 'yok', zaman: new Date().toISOString()})); }, 10000);
+
+/* ---------- başlat ---------- */
+$('start').onclick = async () => {
+  $('start').disabled = true; $('startNote').textContent = 'Başlatılıyor…';
+  try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (e) {}
+  addEventListener('devicemotion', onMotion);
+  startGps(); connectMqtt();
+  $('camTxt').textContent = 'Yapay zekâ modeli yükleniyor…';
+  try { await loadModel(); } catch (e) { $('camTxt').textContent = 'Model yüklenemedi: ' + e.message; log('Model yüklenemedi', 'bad'); }
+  loadFaces();
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 640}, height: {ideal: 480}}, audio: false});
+    video = document.createElement('video'); video.muted = true; video.playsInline = true; video.srcObject = st; await video.play();
+    $('camTxt').style.display = 'none';
+  } catch (e) { $('camTxt').textContent = 'Kamera açılamadı (' + e.name + '). Aşağıdan fotoğraf seçebilirsin.'; }
+  $('startCard').style.display = 'none';
+  log('Cihaz başladı · oda ' + cfg.oda, 'ok');
+};
+requestAnimationFrame(camLoop);
+if (!isSecureContext) $('startNote').textContent = 'Uyarı: kamera ve sensörler için sayfa https:// ile açılmalı.';
+</script>
+</body>
+</html>

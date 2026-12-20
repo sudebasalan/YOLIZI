@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/barlow-semi-condensed": "5.3.1",
+    "esbuild": "0.28.2",
+    "leaflet": "1.9.4",
+    "three": "0.180.0"
+  },
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=iife --target=es2020 --outfile=../site.js"
+  }
+}

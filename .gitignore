@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+.env
+*.key
+*.crt
+telefon/
+models/owlv2.onnx
+dist/
+build/
+*.spec
+node_modules/

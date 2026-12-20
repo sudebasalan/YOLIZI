@@ -1,0 +1,374 @@
+[
+ {
+  "ad": "Mustafa Kemal Paşa İlkokulu",
+  "tur": "okul",
+  "lat": 40.7717386,
+  "lon": 30.4040589
+ },
+ {
+  "ad": "Bilge Hastanesi",
+  "tur": "hastane",
+  "lat": 40.7814324,
+  "lon": 30.4001928
+ },
+ {
+  "ad": "Sınav Dergisi Temel Lisesi",
+  "tur": "okul",
+  "lat": 40.7754351,
+  "lon": 30.403962
+ },
+ {
+  "ad": "Özel İnci Göz Hastanesi",
+  "tur": "hastane",
+  "lat": 40.7727757,
+  "lon": 30.4059941
+ },
+ {
+  "ad": "Bahçelievler Gazi İlkokulu",
+  "tur": "okul",
+  "lat": 40.7620293,
+  "lon": 30.3734145
+ },
+ {
+  "ad": "Marmara Göz Hastanesi",
+  "tur": "hastane",
+  "lat": 40.7789996,
+  "lon": 30.398139
+ },
+ {
+  "ad": "15 Temmuz Şehitler Fen Lisesi",
+  "tur": "okul",
+  "lat": 40.7450624,
+  "lon": 30.346183
+ },
+ {
+  "ad": "Uğur Kurs Merkezi",
+  "tur": "okul",
+  "lat": 40.7765889,
+  "lon": 30.3917471
+ },
+ {
+  "ad": "Özel Medar Hastanesi Acil Girişi",
+  "tur": "hastane",
+  "lat": 40.7602438,
+  "lon": 30.3620976
+ },
+ {
+  "ad": "SEAH Ambulans Acil Girişi",
+  "tur": "hastane",
+  "lat": 40.7560786,
+  "lon": 30.390358
+ },
+ {
+  "ad": "SEAH Sarı Alan Acil Girişi",
+  "tur": "hastane",
+  "lat": 40.7563157,
+  "lon": 30.3896103
+ },
+ {
+  "ad": "SEAH Yeşil Alan Acil Girişi",
+  "tur": "hastane",
+  "lat": 40.7562616,
+  "lon": 30.3888048
+ },
+ {
+  "ad": "SEAH Çocuk Acil",
+  "tur": "hastane",
+  "lat": 40.757332,
+  "lon": 30.3877892
+ },
+ {
+  "ad": "SEAH Doğum Acil",
+  "tur": "hastane",
+  "lat": 40.7575766,
+  "lon": 30.3879998
+ },
+ {
+  "ad": "SEAH Kadın Doğum ve Çocuk Hastalıkları Hizmet Binası Girişi",
+  "tur": "hastane",
+  "lat": 40.7575287,
+  "lon": 30.388784
+ },
+ {
+  "ad": "Altınçocuk Anaokulu",
+  "tur": "okul",
+  "lat": 40.7629092,
+  "lon": 30.3775627
+ },
+ {
+  "ad": "Sakarya Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7734002,
+  "lon": 30.36267
+ },
+ {
+  "ad": "Mithatpaşa Şükrü Ayna Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7535324,
+  "lon": 30.378793
+ },
+ {
+  "ad": "Nuri Bayar İmam Hatip Ortaokulu",
+  "tur": "okul",
+  "lat": 40.7772117,
+  "lon": 30.3919974
+ },
+ {
+  "ad": "Adapazarı Atatürk Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7769866,
+  "lon": 30.3912901
+ },
+ {
+  "ad": "Ahmet Akkoç İlköğretim Okulu",
+  "tur": "okul",
+  "lat": 40.7740658,
+  "lon": 30.3929322
+ },
+ {
+  "ad": "Hacı Emine Oba İlk-Ortakulu",
+  "tur": "okul",
+  "lat": 40.7394825,
+  "lon": 30.3607325
+ },
+ {
+  "ad": "Sakarya Eğitim ve Araştırma Hastanesi",
+  "tur": "hastane",
+  "lat": 40.757102,
+  "lon": 30.3897019
+ },
+ {
+  "ad": "Zübeyde Hanım Ortaokulu",
+  "tur": "okul",
+  "lat": 40.771172,
+  "lon": 30.3629832
+ },
+ {
+  "ad": "Kadın Doğum ve Çocuk Hastanesi",
+  "tur": "hastane",
+  "lat": 40.7732806,
+  "lon": 30.3979838
+ },
+ {
+  "ad": "Serdivan Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7654594,
+  "lon": 30.364527
+ },
+ {
+  "ad": "Toyotasa Acil Yardım Hastanesi",
+  "tur": "hastane",
+  "lat": 40.765849,
+  "lon": 30.3736611
+ },
+ {
+  "ad": "Mithatpaşa Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7684405,
+  "lon": 30.3838459
+ },
+ {
+  "ad": "Mehmet Zorlu İlkokulu",
+  "tur": "okul",
+  "lat": 40.761252,
+  "lon": 30.3576277
+ },
+ {
+  "ad": "Vizyon Lisesi",
+  "tur": "okul",
+  "lat": 40.7761065,
+  "lon": 30.4040008
+ },
+ {
+  "ad": "Mefküre Temel Lisesi",
+  "tur": "okul",
+  "lat": 40.7738449,
+  "lon": 30.4072247
+ },
+ {
+  "ad": "Özel Mefkure Temel Lisesi",
+  "tur": "okul",
+  "lat": 40.7602891,
+  "lon": 30.3933027
+ },
+ {
+  "ad": "Özel Bil Okulları",
+  "tur": "okul",
+  "lat": 40.7665067,
+  "lon": 30.3749305
+ },
+ {
+  "ad": "Şehit Ahmet Akyol İlkokulu",
+  "tur": "okul",
+  "lat": 40.7557519,
+  "lon": 30.3764633
+ },
+ {
+  "ad": "Adapazarı Cumhuriyet Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.783132,
+  "lon": 30.4104237
+ },
+ {
+  "ad": "Türk-İş İlkokulu",
+  "tur": "okul",
+  "lat": 40.7802612,
+  "lon": 30.3864718
+ },
+ {
+  "ad": "Sakarya Güzel Sanatlar Lisesi",
+  "tur": "okul",
+  "lat": 40.7805477,
+  "lon": 30.3867812
+ },
+ {
+  "ad": "Hakkı Demir Ortaokulu",
+  "tur": "okul",
+  "lat": 40.7722226,
+  "lon": 30.38098
+ },
+ {
+  "ad": "Figen Sakallıoğlu Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7515247,
+  "lon": 30.3999757
+ },
+ {
+  "ad": "Özel Ada Tıp Hastanesi",
+  "tur": "hastane",
+  "lat": 40.7758732,
+  "lon": 30.3539908
+ },
+ {
+  "ad": "Şehit Fethi Sekin İlkokulu",
+  "tur": "okul",
+  "lat": 40.7762194,
+  "lon": 30.3521374
+ },
+ {
+  "ad": "Nilüfer Özel Eğitim İş Uygulama Merkezi",
+  "tur": "okul",
+  "lat": 40.780749,
+  "lon": 30.3572654
+ },
+ {
+  "ad": "Özel Medar Hastanesi Sakarya",
+  "tur": "hastane",
+  "lat": 40.7605869,
+  "lon": 30.3621317
+ },
+ {
+  "ad": "Sakarya Ağız ve Diş Sağlığı Hastanesi",
+  "tur": "hastane",
+  "lat": 40.7592295,
+  "lon": 30.3600838
+ },
+ {
+  "ad": "Vali Mustafa Büyük Kız Anadolu İmam Hatip Lisesi",
+  "tur": "okul",
+  "lat": 40.7750366,
+  "lon": 30.3877367
+ },
+ {
+  "ad": "Sakarya Yenikent Devlet Hastanesi Tozlu Polikliniği",
+  "tur": "hastane",
+  "lat": 40.7801668,
+  "lon": 30.4018006
+ },
+ {
+  "ad": "Adapazarı Anadolu İmam Hatip Lisesi",
+  "tur": "okul",
+  "lat": 40.7754471,
+  "lon": 30.389505
+ },
+ {
+  "ad": "Yeşiltepe Ortaokulu",
+  "tur": "okul",
+  "lat": 40.7420613,
+  "lon": 30.3924657
+ },
+ {
+  "ad": "Yeşiltepe İlkokulu",
+  "tur": "okul",
+  "lat": 40.7414823,
+  "lon": 30.3920832
+ },
+ {
+  "ad": "Hacı Zehra Akkoç Kız Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7480454,
+  "lon": 30.391928
+ },
+ {
+  "ad": "Hızırtepe Ortaokulu ve İsmet İnönü İlkokulu",
+  "tur": "okul",
+  "lat": 40.7486921,
+  "lon": 30.389003
+ },
+ {
+  "ad": "İstiklal Ortaokulu",
+  "tur": "okul",
+  "lat": 40.7533315,
+  "lon": 30.3929874
+ },
+ {
+  "ad": "Şehit Erol Olçok Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7671333,
+  "lon": 30.37036
+ },
+ {
+  "ad": "Özel Neva Okulları",
+  "tur": "okul",
+  "lat": 40.7628125,
+  "lon": 30.3782299
+ },
+ {
+  "ad": "Özel Doruk Ortaokulu",
+  "tur": "okul",
+  "lat": 40.7607692,
+  "lon": 30.3654985
+ },
+ {
+  "ad": "Özel Kale Mesleki ve Teknik Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7677463,
+  "lon": 30.3767483
+ },
+ {
+  "ad": "Sabiha Hanım Ortaokulu",
+  "tur": "okul",
+  "lat": 40.7769634,
+  "lon": 30.4034286
+ },
+ {
+  "ad": "Altınküre Okulları Serdivan Kampüsü",
+  "tur": "okul",
+  "lat": 40.7611221,
+  "lon": 30.3670919
+ },
+ {
+  "ad": "Vilayetler Hizmet Birliği Anaokulu",
+  "tur": "okul",
+  "lat": 40.760204,
+  "lon": 30.3669014
+ },
+ {
+  "ad": "Mefküre İlkokulu",
+  "tur": "okul",
+  "lat": 40.7471887,
+  "lon": 30.4017848
+ },
+ {
+  "ad": "Mefküre Anadolu Lisesi",
+  "tur": "okul",
+  "lat": 40.7474455,
+  "lon": 30.4004968
+ },
+ {
+  "ad": "Mefküre Ortaokulu",
+  "tur": "okul",
+  "lat": 40.7468059,
+  "lon": 30.4006722
+ }
+]

@@ -1,0 +1,522 @@
+{
+ "cukur-0": {
+  "boyut": [
+   960,
+   640
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     530,
+     579,
+     592,
+     609
+    ],
+    "guven": 0.629
+   }
+  ],
+  "kaynak": "Acar54, CC BY-SA 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:%C3%87amda%C4%9F%C4%B1-2.jpg"
+ },
+ "cukur-1": {
+  "boyut": [
+   595,
+   454
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     134,
+     109,
+     513,
+     310
+    ],
+    "guven": 0.613
+   }
+  ],
+  "kaynak": "Samuel perez galvan 324290051, CC BY 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Baches_sam.png"
+ },
+ "cukur-2": {
+  "boyut": [
+   960,
+   1011
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     88,
+     101,
+     442,
+     274
+    ],
+    "guven": 0.585
+   },
+   {
+    "tur": "cukur",
+    "kutu": [
+     354,
+     360,
+     948,
+     992
+    ],
+    "guven": 0.436
+   }
+  ],
+  "kaynak": "Wikideas1, CC0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Pot_holes.webp"
+ },
+ "cukur-3": {
+  "boyut": [
+   960,
+   720
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     0,
+     228,
+     492,
+     437
+    ],
+    "guven": 0.572
+   }
+  ],
+  "kaynak": "Aletsssss, CC BY 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Bache_de_calle_de_Milpa_Alta.jpg"
+ },
+ "cukur-4": {
+  "boyut": [
+   960,
+   720
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     367,
+     187,
+     600,
+     312
+    ],
+    "guven": 0.769
+   }
+  ],
+  "kaynak": "Anonim, CC0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Bache_ENP1.jpg"
+ },
+ "cukur-5": {
+  "boyut": [
+   960,
+   720
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     96,
+     168,
+     708,
+     600
+    ],
+    "guven": 0.616
+   }
+  ],
+  "kaynak": "Wrleo, CC BY-SA 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Lcb-1.jpg"
+ },
+ "cukur-6": {
+  "boyut": [
+   960,
+   540
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     82,
+     221,
+     554,
+     437
+    ],
+    "guven": 0.836
+   }
+  ],
+  "kaynak": "Flp cp, CC BY-SA 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Aicp_-_1.jpg"
+ },
+ "cukur-7": {
+  "boyut": [
+   960,
+   1280
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     112,
+     624,
+     672,
+     1083
+    ],
+    "guven": 0.85
+   }
+  ],
+  "kaynak": "Nalilanii, CC BY 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Bache_peque%C3%B1o_1.jpg"
+ },
+ "cukur-8": {
+  "boyut": [
+   960,
+   1705
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     135,
+     497,
+     774,
+     1009
+    ],
+    "guven": 0.88
+   }
+  ],
+  "kaynak": "Señor Cobaya, CC BY 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Bache_ENP_1.jpg"
+ },
+ "cukur-9": {
+  "boyut": [
+   960,
+   1280
+  ],
+  "kutular": [
+   {
+    "tur": "cukur",
+    "kutu": [
+     219,
+     213,
+     805,
+     469
+    ],
+    "guven": 0.505
+   }
+  ],
+  "kaynak": "Msofiaa, CC BY 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Bache_en_Coyoacan.jpg"
+ },
+ "cop-1": {
+  "boyut": [
+   640,
+   427
+  ],
+  "kutular": [
+   {
+    "tur": "cop",
+    "kutu": [
+     320,
+     311,
+     502,
+     379
+    ],
+    "guven": 0.507
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     193,
+     324,
+     310,
+     387
+    ],
+    "guven": 0.459
+   }
+  ],
+  "kaynak": "Ian Paterson, CC BY-SA 2.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Overflowing_litter_bin_at_Holdingham,_Sleaford,_Lincolnshire.jpg"
+ },
+ "cop-2": {
+  "boyut": [
+   960,
+   640
+  ],
+  "kutular": [
+   {
+    "tur": "cop",
+    "kutu": [
+     299,
+     294,
+     444,
+     460
+    ],
+    "guven": 0.499
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     664,
+     113,
+     807,
+     316
+    ],
+    "guven": 0.448
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     464,
+     300,
+     645,
+     420
+    ],
+    "guven": 0.446
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     153,
+     462,
+     341,
+     549
+    ],
+    "guven": 0.44
+   }
+  ],
+  "kaynak": "Acabashi, CC BY-SA 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Litter_bin_rubbish_Tottenham,_London,_England_1.jpg"
+ },
+ "cop-3": {
+  "boyut": [
+   960,
+   720
+  ],
+  "kutular": [
+   {
+    "tur": "cop",
+    "kutu": [
+     447,
+     384,
+     677,
+     554
+    ],
+    "guven": 0.552
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     616,
+     290,
+     739,
+     356
+    ],
+    "guven": 0.405
+   }
+  ],
+  "kaynak": "Richard Webb, CC BY-SA 2.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Piled_up_rubbish,_Hutcheson_Street_-_geograph.org.uk_-_7967846.jpg"
+ },
+ "cop-4": {
+  "boyut": [
+   960,
+   637
+  ],
+  "kutular": [
+   {
+    "tur": "cop",
+    "kutu": [
+     322,
+     29,
+     885,
+     168
+    ],
+    "guven": 0.4
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     274,
+     389,
+     382,
+     451
+    ],
+    "guven": 0.384
+   }
+  ],
+  "kaynak": "SuperJew, CC BY-SA 3.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Overflowing_Bin_Talpiot_01.jpg"
+ },
+ "cop-5": {
+  "boyut": [
+   960,
+   768
+  ],
+  "kutular": [
+   {
+    "tur": "cop",
+    "kutu": [
+     474,
+     521,
+     634,
+     638
+    ],
+    "guven": 0.511
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     256,
+     451,
+     490,
+     617
+    ],
+    "guven": 0.409
+   }
+  ],
+  "kaynak": "Acabashi, CC BY-SA 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Litter_bin_rubbish_Lordship_Lane_Tottenham,_London,_England_1.jpg"
+ },
+ "cop-6": {
+  "boyut": [
+   960,
+   720
+  ],
+  "kutular": [
+   {
+    "tur": "cop",
+    "kutu": [
+     0,
+     452,
+     115,
+     535
+    ],
+    "guven": 0.489
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     457,
+     479,
+     660,
+     560
+    ],
+    "guven": 0.411
+   },
+   {
+    "tur": "cop",
+    "kutu": [
+     787,
+     274,
+     832,
+     383
+    ],
+    "guven": 0.371
+   }
+  ],
+  "kaynak": "Mark Ahsmann, CC BY-SA 3.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:20130613_Budapest_05.jpg"
+ },
+ "cizgi-1": {
+  "boyut": [
+   960,
+   643
+  ],
+  "kutular": [
+   {
+    "tur": "cizgi",
+    "kutu": [
+     477,
+     311,
+     960,
+     491
+    ],
+    "guven": 0.434
+   }
+  ],
+  "kaynak": "Alan Stanton, CC BY-SA 2.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Fading_road_crossing_in_Park_View_Road_N17.jpg"
+ },
+ "cizgi-2": {
+  "boyut": [
+   960,
+   720
+  ],
+  "kutular": [
+   {
+    "tur": "cizgi",
+    "kutu": [
+     1,
+     0,
+     957,
+     719
+    ],
+    "guven": 0.444
+   }
+  ],
+  "kaynak": "運動会プロテインパワー, CC BY-SA 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Worn-out_allow.jpg"
+ },
+ "cizgi-3": {
+  "boyut": [
+   960,
+   720
+  ],
+  "kutular": [
+   {
+    "tur": "cizgi",
+    "kutu": [
+     13,
+     0,
+     960,
+     720
+    ],
+    "guven": 0.664
+   }
+  ],
+  "kaynak": "Mangoasado4355, CC BY-SA 4.0",
+  "adres": "https://commons.wikimedia.org/wiki/File:Pgfy-1.jpg"
+ },
+ "lamba-1": {
+  "boyut": [
+   960,
+   650
+  ],
+  "kutular": [
+   {
+    "tur": "lamba",
+    "kutu": [
+     452,
+     277,
+     516,
+     426
+    ],
+    "guven": 0.62
+   }
+  ],
+  "kaynak": "Pudelek, CC BY-SA 4.0 (ışığı bilgisayarda söndürüldü)",
+  "adres": "https://commons.wikimedia.org/wiki/File:Esztergom_by_night_01_-_Simor_J%C3%A1nos_utca.jpg"
+ },
+ "lamba-2": {
+  "boyut": [
+   960,
+   540
+  ],
+  "kutular": [
+   {
+    "tur": "lamba",
+    "kutu": [
+     419,
+     82,
+     477,
+     296
+    ],
+    "guven": 0.384
+   }
+  ],
+  "kaynak": "OathOn, CC BY-SA 4.0 (ışığı bilgisayarda söndürüldü)",
+  "adres": "https://commons.wikimedia.org/wiki/File:Night-time_excavation_and_road_preparation_works_at_Chatham_Waterfront_Bus_Station_showing_JCB_wheeled_loader,_workers_and_road_closure_on_Globe_Lane,_Chatham,_Kent,_England.jpg"
+ }
+}
