@@ -947,33 +947,29 @@ function nearestRoad(p){
 const roadPoint = (e, t) => new THREE.Vector3().copy(nodes[e.a].p).addScaledVector(e.dir, t * e.len);
 
 /* ---------- gerçek otobüs hatları ----------
-   Hat güzergâhları (enlem/boylam dizisi) sayfaya gömülü. Her güzergâh yol grafındaki en yakın düğümlere oturtulur,
-   ardışık düğümler Dijkstra ile birleştirilir. Otobüs hattın bir ucundan diğerine gider, döner. */
+   Hat güzergâhları (enlem/boylam dizisi) sayfaya gömülü. Otobüs belediyenin çizdiği güzergâh çizgisinin üstünde gider:
+   hattın bir ucundan diğerine, sonra geri. Geçtiği ana yol kenarları kapsama haritasına işlenir. */
 const HAT = (() => { try { return JSON.parse(document.getElementById('hat-data').textContent); } catch (e) { return {hatlar: []}; } })();
 const LINES = [];
 const hatSlug = r => r.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/[^a-z0-9]+/g, '');
 function buildLines(){
   for (const h of HAT.hatlar || []){
-    const anc = []; let lastP = null;
+    // gerçek güzergâh çizgisi: otobüs bu çizginin üstünde gider (yol grafına oturtulmaz, sapma olmaz)
+    const lp = []; let s = 0;
     for (const [la, lo] of h.pts){
       const p = toXZ(la, lo); if (Math.abs(p.x) > HX * 1.02 || Math.abs(p.z) > HZ * 1.02) continue;
-      if (lastP && lastP.distanceTo(p) < 40) continue;
-      const n = nearestNode(p); if (nodes[n].p.distanceTo(p) > 30 || n === anc[anc.length - 1]) continue;
-      anc.push(n); lastP = p;
+      const last = lp[lp.length - 1];
+      if (last){ const d = last.p.distanceTo(p); if (d < .5) continue; s += d; }
+      lp.push({p, s});
     }
-    if (anc.length < 2) continue;
-    const full = [anc[0]], ok = [anc[0]];
-    for (let i = 1; i < anc.length; i++){ const pth = dijkstra(ok[ok.length - 1], anc[i]); if (pth && pth.length){ full.push(...pth); ok.push(anc[i]); } }
-    if (ok.length < 2) continue;
-    let len = 0; for (let i = 1; i < full.length; i++) len += nodes[full[i - 1]].p.distanceTo(nodes[full[i]].p);
-    if (len < 60) continue;
+    if (lp.length < 2 || s < 60) continue;
+    // kapsama: her noktanın üstünde durduğu ana yol kenarı (varsa), en yakın düğüm
+    for (const q of lp){ const r = nearestRoad(q.p); q.e = r && r.d < 6 ? r.e : null; q.t = q.e ? r.t : 0; q.n = q.e ? (nodes[q.e.a].p.distanceTo(q.p) < nodes[q.e.b].p.distanceTo(q.p) ? q.e.a : q.e.b) : nearestNode(q.p); }
     const col = new THREE.Color(h.renk || '#2f9a4c');
-    const segs = []; for (let i = 1; i < full.length; i++) segs.push([nodes[full[i - 1]].p, nodes[full[i]].p]);
-    const m = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({color: col.clone().multiplyScalar(1.3), transparent: true, opacity: .75, toneMapped: false, depthWrite: false}), segs.length);
-    segs.forEach(([A, B], k) => { const L = A.distanceTo(B); _q.setFromAxisAngle(_Y, -Math.atan2(B.z - A.z, B.x - A.x)); _m.compose(_v.set((A.x + B.x) / 2, .35, (A.z + B.z) / 2), _q, _s.set(L + 1.4, .06, 1.4)); m.setMatrixAt(k, _m); });
+    const m = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({color: col.clone().multiplyScalar(1.3), transparent: true, opacity: .75, toneMapped: false, depthWrite: false}), lp.length - 1);
+    for (let k = 1; k < lp.length; k++){ const A = lp[k - 1].p, B = lp[k].p, L = A.distanceTo(B); _q.setFromAxisAngle(_Y, -Math.atan2(B.z - A.z, B.x - A.x)); _m.compose(_v.set((A.x + B.x) / 2, .35, (A.z + B.z) / 2), _q, _s.set(L + 1.4, .06, 1.4)); m.setMatrixAt(k - 1, _m); }
     m.visible = false; m.renderOrder = 2; scene.add(m);
-    const route = ok.concat(ok.slice(1, -1).reverse());
-    LINES.push({ref: h.ref, ad: h.ad || h.ref, renk: '#' + col.getHexString(), slug: hatSlug(h.ref), anc: ok, route, full, km: len * MPU / 1000, mesh: m, kaynak: h.kaynak || HAT.kaynak || '', show: false, n: h.arac || 1, yon: h.yon || '', duraklar: (h.duraklar || []).map(([ad, la, lo]) => ({ad, p: toXZ(la, lo)}))});
+    LINES.push({ref: h.ref, ad: h.ad || h.ref, renk: '#' + col.getHexString(), slug: hatSlug(h.ref), lp, len: s, km: s * MPU / 1000, mesh: m, kaynak: h.kaynak || HAT.kaynak || '', show: false, n: h.arac || 1, yon: h.yon || '', duraklar: (h.duraklar || []).map(([ad, la, lo]) => ({ad, p: toXZ(la, lo)}))});
   }
   const src = [...new Set(LINES.map(l => l.kaynak).filter(Boolean))];
   $('hatSrc').textContent = LINES.length ? `${LINES.length} hat, güzergâhlar gerçek: ${src.join(', ')}` : 'Hat verisi yok: otobüsler rastgele duraklar arasında gezer.';
@@ -992,13 +988,54 @@ function lineVis(){
   for (const l of LINES) l.mesh.visible = l.show || l === f || l === sl;
 }
 function lineTag(L){ return `<b class="hat" style="color:${L.renk}">${esc(L.ref)}</b> Otobüs`; }
+// v.lu: gidiş-dönüş döngüsünde kat edilen yol (0..2·len). Gidişte s = lu, dönüşte s = 2·len − lu.
+function lineSeg(L, s){ let lo = 0, hi = L.lp.length - 2; while (lo < hi){ const mid = (lo + hi + 1) >> 1; if (L.lp[mid].s <= s) lo = mid; else hi = mid - 1; } return lo; }
+function linePos(L, lu){
+  const T = L.len, back = lu >= T, s = back ? 2 * T - lu : lu, k = lineSeg(L, s), A = L.lp[k], B = L.lp[k + 1];
+  const f = clamp((s - A.s) / ((B.s - A.s) || 1), 0, 1);
+  return {k, back, s, x: A.p.x + (B.p.x - A.p.x) * f, z: A.p.z + (B.p.z - A.p.z) * f, dx: (B.p.x - A.p.x) * (back ? -1 : 1), dz: (B.p.z - A.p.z) * (back ? -1 : 1)};
+}
+function lineNearest(L, p){ let best = 0, bd = Infinity; L.lp.forEach((q, i) => { const d = q.p.distanceToSquared(p); if (d < bd){ bd = d; best = i; } }); return {i: best, d: Math.sqrt(bd)}; }
+function lineMove(v, stp, dt){
+  const L = v.line, T = L.len;
+  v.lu = ((v.lu || 0) + stp) % (2 * T);
+  const q = linePos(L, v.lu);
+  v.pos.x = q.x; v.pos.z = q.z; v.dist += stp;
+  const pi = q.back ? q.k + 1 : q.k;                 // az önce geçilen güzergâh noktası
+  if (pi !== v.lk){
+    v.lk = pi; const P0 = L.lp[pi]; v.node = P0.n;
+    if (P0.e){
+      const ed = P0.e; ed.lastScan = S.t; ed.passes++;
+      if (P.fa > 0 && rnd() < P.fa * .35 * 5 / 55){ // yanlış alarm adayı
+        const ph = addIssue(pick(['pothole', 'pothole', 'garbage', 'sign']), {e: ed, t: R(.15, .85)}, {exists: false});
+        ph.known = true; ph.L = Math.log(.25 / .75) + Math.log(P.acc / Math.max(.02, P.fa)); ph.passes = 1; ph.seen = 1; ph.beacon.visible = true;
+        const r = send(v, ph, 'tespit', {g: sigm(ph.L)}); ph.last = r.json;
+        evaluate(ph);
+      }
+    }
+  }
+  const yaw = Math.atan2(-q.dz, q.dx);
+  let dy = yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt * 8);
+}
+// otobüsün güzergâhı üzerinde, önündeki dist birimlik noktaya en yakın ana yol konumu
+function lineAhead(v, dist, minLen = 0, strict = false){
+  const L = v.line, T = L.len;
+  for (let extra = 0; extra < (strict ? T * 2 : 16); extra += 4){
+    const q = linePos(L, ((v.lu || 0) + dist + extra) % (2 * T)), P0 = L.lp[q.back ? q.k + 1 : q.k];
+    if (P0.e && P0.e.len > minLen){ const e = P0.e, t = clamp(_v.set(q.x - nodes[e.a].p.x, 0, q.z - nodes[e.a].p.z).dot(e.dir) / e.len, .06, .94), p = roadPoint(e, t); if (p.distanceTo(_v.set(q.x, 0, q.z)) < 8) return {e, t, p, d: 0}; }
+  }
+  if (strict) return null;
+  // güzergâh burada ara sokakta: sorun tam otobüsün önüne konur, en yakın ana yol kenarına bağlanır
+  const q = linePos(L, ((v.lu || 0) + dist) % (2 * T)), at = new THREE.Vector3(q.x, 0, q.z), r = nearestRoad(at);
+  return r ? {e: r.e, t: r.t, p: at, at, d: 0} : null;
+}
 
 /* araçlar */
 function addVehicle(type, at, opt = {}){
   const n = at != null ? at : pick(nodes.filter(n => adj[n.id].length)).id;
   const m = vehicleMesh(type); dyn.add(m);
   const v = {type, id: VT[type].pre + '-' + (++S.vid[type]), key: hash(type + Math.random()), node: n, pos: nodes[n].p.clone(), yaw: 0, path: [], goal: null, mesh: m, events: 0, bytes: 0, dist: 0, route: null, ri: 0, task: null, wait: 0, lastLora: new Map()};
-  if (type === 'bus' && opt.line){ const L = opt.line; v.line = L; v.route = L.route; v.ri = opt.ri || 0; v.id = `otobus-${L.slug}-${opt.k || 1}`; }
+  if (type === 'bus' && opt.line){ const L = opt.line; v.line = L; v.lu = opt.lu || 0; v.id = `otobus-${L.slug}-${opt.k || 1}`; const q = linePos(L, v.lu); v.pos.set(q.x, v.pos.y, q.z); v.yaw = Math.atan2(-q.dz, q.dx); }
   else if (type === 'bus'){ const pool = nodes.filter(x => adj[x.id].length); v.route = [0, 1, 2, 3].map(() => pick(pool).id); }
   if (type === 'crew'){ v.home = n; }
   m.position.copy(v.pos);
@@ -1029,6 +1066,7 @@ function chooseGoal(v){
   return pick(nodes.filter(n => adj[n.id].length)).id;
 }
 function plan(v){
+  if (v.line){ v.path = []; return; }   // hat otobüsü güzergâhından çıkmaz
   for (let tries = 0; tries < 5; tries++){
     const g = chooseGoal(v); const path = dijkstra(v.node, g);
     if (path){ v.path = path; v.goal = g; return; }
@@ -1097,6 +1135,7 @@ function addIssue(type, hit, opt = {}){
   let p, e = hit.e, t = hit.t;
   if (opt.lamp){ p = opt.lamp.p.clone(); e = opt.lamp.e; t = opt.lamp.t; }
   else if (opt.container){ p = opt.container.p.clone(); }
+  else if (hit.at){ p = hit.at.clone(); p.y = roadPoint(e, t).y; }
   else if (type === 'sign'){ const perp = new THREE.Vector3(-e.dir.z, 0, e.dir.x); p = roadPoint(e, t).addScaledVector(perp, e.w / 2 + .9); }
   else p = roadPoint(e, t);
   const sev = opt.sev ?? (type === 'pothole' ? R(.2, .5) : .5);
@@ -1421,6 +1460,7 @@ function step(dt){
       }
       continue;
     }
+    if (v.line){ if (!(drag && drag.ref === v)) lineMove(v, vs * dt, dt); continue; }
     if (!v.path.length){
       // hedefe varıldı
       if (v.dispatch){ clearRoute(v); v.dispatch = null; }
@@ -1718,7 +1758,8 @@ el.addEventListener('pointerup', e => {
   const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5;
   if (drag){
     const d = drag; drag = null; controls.enabled = !introOn;
-    if (d.kind === 'vehicle'){ const v = d.ref; let best = 0, bd = Infinity; nodes.forEach(n => { if (!adj[n.id].length) return; const dd = n.p.distanceTo(v.pos); if (dd < bd){ bd = dd; best = n.id; } }); v.node = best; v.pos.copy(nodes[best].p); v.path = []; }
+    if (d.kind === 'vehicle' && d.ref.line){ const v = d.ref, L = v.line, q = lineNearest(L, v.pos), s = L.lp[q.i].s; v.lu = v.lu >= L.len ? 2 * L.len - s : s; v.lk = null; toast(`Hat ${L.ref} otobüsü güzergâhına geri oturtuldu`); }
+    else if (d.kind === 'vehicle'){ const v = d.ref; let best = 0, bd = Infinity; nodes.forEach(n => { if (!adj[n.id].length) return; const dd = n.p.distanceTo(v.pos); if (dd < bd){ bd = dd; best = n.id; } }); v.node = best; v.pos.copy(nodes[best].p); v.path = []; }
     if (!moved) select(d.kind, d.ref);
     down = null; return;
   }
@@ -1807,7 +1848,7 @@ function buildWorld(){
   for (let k = 0; k < 3; k++) addIssue('sign', randRoad());
   for (let k = 0; k < 4; k++){ const l = pick(lamps); if (!l.broken) addIssue('lamp', {e: l.e, t: l.t}, {lamp: l}); }
   if (LINES.length){
-    for (const L of LINES){ const n = Math.max(1, Math.min(3, L.n)); for (let k = 0; k < n; k++){ const ri = Math.floor((k + .15 + rnd() * .7) * L.route.length / n) % L.route.length; addVehicle('bus', L.route[ri], {line: L, ri, k: k + 1}); } }
+    for (const L of LINES){ const n = Math.max(1, Math.min(3, L.n)); for (let k = 0; k < n; k++){ const lu = (k + .15 + rnd() * .7) * 2 * L.len / n; addVehicle('bus', L.lp[0].n, {line: L, lu, k: k + 1}); } }
   } else for (let k = 0; k < 6; k++) addVehicle('bus', pick(live).id);
   for (let k = 0; k < 2; k++) addVehicle('truck', pick(live).id);
   for (let k = 0; k < 2; k++) addVehicle('zab', pick(live).id);
@@ -1878,7 +1919,7 @@ function dispatchTo(is){
   const e = is.e; if (!e) return;
   let best = null;
   for (const v of S.vehicles){
-    if (v.type === 'crew' || v.wait > 0) continue;
+    if (v.type === 'crew' || v.line || v.wait > 0) continue;   // hat otobüsleri güzergâhından ayrılmaz
     const h = v.path.length ? v.path[0] : v.node, head = v.path.length ? [h] : [];
     if (v.path.length && (edgeBetween(v.node, h)?.blocked)) continue;
     for (const [s0, s1] of [[e.a, e.b], [e.b, e.a]]){
@@ -1887,7 +1928,9 @@ function dispatchTo(is){
       if (!best || len < best.len) best = {v, path: [...head, ...path, s1], len};
     }
   }
-  if (!best){ toast('Oraya ulaşabilen araç yok (yol kapalı olabilir)'); return; }
+  const passing = LINES.filter(L => lineNearest(L, is.p).d < 10).map(L => L.ref);
+  const pTxt = passing.length ? ` Ayrıca ${passing.join(', ')} hattı otobüsleri zaten buradan geçiyor, onlar da görecek.` : '';
+  if (!best){ toast(passing.length ? `Hat ${passing.join(', ')} otobüsleri bu noktadan zaten geçiyor, ilk geçişte görecek.` : 'Oraya ulaşabilen araç yok (yol kapalı olabilir)'); return; }
   const v = best.v;
   if (v.dispatch) clearRoute(v);
   v.path = best.path; v.goal = best.path[best.path.length - 1]; v.dispatch = is; is.dispatchV = v.id; v.target = null;
@@ -1896,7 +1939,7 @@ function dispatchTo(is){
   const lg = new THREE.BufferGeometry().setFromPoints(pts);
   v.routeLine = new THREE.Line(lg, new THREE.LineDashedMaterial({color: new THREE.Color(VT[v.type].col).multiplyScalar(1.6), dashSize: 4, gapSize: 3, toneMapped: false, transparent: true, opacity: .95}));
   v.routeLine.computeLineDistances(); scene.add(v.routeLine);
-  toast(`${v.id} (${VT[v.type].ad.toLowerCase()}) en yakın araç, oraya yönlendirildi. Geçince ${SHORT[is.type].toLowerCase()} görüp görmediğini izle.`);
+  toast(`${v.id} (${VT[v.type].ad.toLowerCase()}) en yakın araç, oraya yönlendirildi. Geçince ${SHORT[is.type].toLowerCase()} görüp görmediğini izle.${pTxt}`);
   feed(`yolizi/sakarya/${v.id}/rota  ${SHORT[is.type].toLowerCase()} noktasına yönlendirildi · ${Math.round(best.len * MPU)} m`, 'am');
 }
 $('legX').onclick = () => { $('legend').style.display = 'none'; };
@@ -2365,7 +2408,8 @@ function startStory(){
   closeCard(); S.follow = null; fly = null;
   const bus = S.vehicles.find(v => v.type === 'bus'); if (!bus) return;
   let e = null;
-  for (let k = 0; k < 10 && !e; k++){
+  if (bus.line){ const a = lineAhead(bus, 75, 5, true); if (a) e = a.e; }
+  for (let k = 0; k < 10 && !e && !bus.line; k++){
     if (k) plan(bus);
     let acc = 0, prevN = bus.node;
     for (const nx of bus.path){ const ee = edgeBetween(prevN, nx); prevN = nx; if (!ee) break; acc += ee.len; if (acc > 70 && ee.len > 5){ e = ee; break; } }
@@ -2443,7 +2487,7 @@ function storyFrame(dt){
       goStep(4);
       // aynı noktadan geçmesi için en yakın iki aracı yönlendir (gerçek geçişler, gerçek füzyon)
       const e = is.e;
-      const cand = S.vehicles.filter(v => v !== bus && v.type !== 'crew').sort((a, b) => a.pos.distanceTo(is.p) - b.pos.distanceTo(is.p)).slice(0, 2);
+      const cand = S.vehicles.filter(v => v !== bus && v.type !== 'crew' && !v.line).sort((a, b) => a.pos.distanceTo(is.p) - b.pos.distanceTo(is.p)).slice(0, 2);
       for (const v of cand){ const from = v.path.length ? v.path[0] : v.node; const p1 = dijkstra(from, e.a); if (p1){ v.path = [...(v.path.length ? [from] : []), ...p1, e.b]; v.target = null; } }
     }
     return;
@@ -2546,6 +2590,7 @@ function liveVehicle(arac){
   return v;
 }
 function aheadOf(v, dist){
+  if (v.line) return lineAhead(v, dist);
   if (v.path.length < 3) plan(v);
   let prev = v.pos.clone(), acc = 0, pn = v.node;
   for (const nx of v.path){
