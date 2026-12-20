@@ -1854,7 +1854,7 @@ $('expand').onclick = () => document.body.classList.remove('collapsed');
 if (innerWidth < 900) document.body.classList.add('collapsed');
 $('webBtn').onclick = () => { story.web = false; webOpen ? closeWeb() : openWeb(); };
 $('webX').onclick = () => closeWeb();
-$('skip').onclick = () => endStory();
+$('skip').onclick = skipStep;
 const FLEET = [['bus', '#2f9a4c'], ['truck', '#e0892a'], ['zab', '#e9eef5'], ['crew', '#f2c94c']];
 function renderFleet(){
   renderArac();
@@ -2462,7 +2462,7 @@ function startStory(){
   const is = addIssue('pothole', at || {e, t: .55}, {sev: .7});
   S.pass.set(bus.id + '|' + is.id, 1e12);
   Object.assign(story, {on: true, step: 1, t: 0, st: 0, mul: 1.2, bus, is, pk: null, vib: [], look: null, observed: false, helpers: false});
-  document.body.classList.add('story'); $('cap').classList.add('show'); controls.enabled = false; hideHint();
+  document.body.classList.add('story'); $('cap').classList.add('show'); $('skip').textContent = 'Atla'; controls.enabled = false; hideHint();
   cap('1 / 6 · Parça', 'Bir belediye otobüsü her gün aynı hattı dolaşıyor. Tavanında küçük bir Yolİzi cihazı var: kamera, titreşim sensörü ve GPS.');
 }
 function endStory(quiet){
@@ -2475,6 +2475,46 @@ function endStory(quiet){
   if (!quiet && !hintShown){ $('hint').style.opacity = 1; hintShown = true; setTimeout(hideHint, 9000); }
 }
 function goStep(n){ story.step = n; story.st = 0; }
+// Hikâyenin adım geçişleri: otomatik akış da "Atla" düğmesi de bunu kullanır
+function stepTo(n){
+  const bus = story.bus, is = story.is;
+  if (n === 2){ goStep(2); $('vib').style.display = 'block'; cap('2 / 6 · Algılama', 'Kameradaki yapay zekâ çukuru buluyor, titreşim sensörü sarsıntıyı hissediyor. Görüntüdeki yüz ve plakalar cihazın içinde bulanıklaştırılıyor.'); }
+  else if (n === 3){
+    if (!story.observed){ story.observed = true; observe(bus, is, true); story.pk = packets[packets.length - 1] || null; if (story.pk) story.pk.speed = .32; }
+    $('det').style.display = 'none'; goStep(3);
+    $('js').innerHTML = '<b>Buluta giden tek şey bu not</b>' + esc(JSON.stringify(JSON.parse(is.last || '{}'), null, 1));
+    $('js').style.display = 'block';
+    cap('3 / 6 · Veri', `Görüntü cihazdan hiç çıkmıyor. Buluta MQTT ile giden tek şey ${is.last ? is.last.length : 300} baytlık, cihaz anahtarıyla imzalanmış bir not.`);
+  }
+  else if (n === 3.5){
+    $('vib').style.display = 'none'; $('js').style.display = 'none';
+    webHL = is.id; webTab = 'komuta'; openWeb(false); story.web = true;
+    cap('4 / 6 · Web paneli', 'Not, Yolİzi web paneline düşüyor. Belediyedeki operatör yeni kaydı anında listede görüyor. Doğrulanınca aynı kayıt saha ekibinin telefonuna iş emri olarak gidecek.');
+    goStep(3.5);
+  }
+  else if (n === 4){
+    if (story.web) $('web').classList.add('mini');
+    goStep(4);
+    // aynı noktadan geçmesi için en yakın iki aracı yönlendir (gerçek geçişler, gerçek füzyon)
+    const e = is.e;
+    const cand = S.vehicles.filter(v => v !== bus && v.type !== 'crew' && !v.line).sort((a, b) => a.pos.distanceTo(is.p) - b.pos.distanceTo(is.p)).slice(0, 2);
+    for (const v of cand){ const from = v.path.length ? v.path[0] : v.node; const p1 = dijkstra(from, e.a); if (p1){ v.path = [...(v.path.length ? [from] : []), ...p1, e.b]; v.target = null; } }
+    const p = Math.round(sigm(is.L) * 100);
+    cap('5 / 6 · Doğrulama', `Tek bir görüntüye güvenmiyoruz. Aynı noktadan geçen her araç bir oy veriyor. Şu an ${is.passes}. geçiş, var olma olasılığı %${p}. Eşik %${Math.round(P.thr * 100)}.`);
+  }
+  else if (n === 5){
+    goStep(5); document.body.classList.remove('story'); $('js').style.display = 'none'; $('det').style.display = 'none'; $('vib').style.display = 'none';
+    if (story.web){ closeWeb(); story.web = false; }
+    cap('6 / 6 · Bütün', 'Bütün filo aynı işi yapıyor. Parlayan her yol son iki saatte taranmış bir sokak, her ışık sütunu bir sorun. Belediye hepsini tek ekranda görüyor.');
+    $('skip').textContent = 'Bitir';
+  }
+}
+// "Atla": yalnız o adımı geçer; son adımda hikâyeyi kapatır
+function skipStep(){
+  if (!story.on) return;
+  const next = {1: 2, 2: 3, 3: 3.5, 3.5: 4, 4: 5}[story.step];
+  if (next === undefined) endStory(); else stepTo(next);
+}
 function storyFrame(dt){
   story.t += dt; story.st += dt;
   const bus = story.bus, is = story.is;
@@ -2490,7 +2530,7 @@ function storyFrame(dt){
     const ahead = new THREE.Vector3().subVectors(is.p, bus.pos).dot(fwd) > -3;
     story.mul = d < 45 && ahead ? .16 : .9;
     story.vib.push(d < 3.5 ? .35 + is.sev * 2.1 + Math.random() * .15 : .3 + Math.random() * .14); if (story.vib.length > 120) story.vib.shift();
-    if (story.step === 1 && d < 55 && ahead && story.t > 6){ goStep(2); $('vib').style.display = 'block'; cap('2 / 6 · Algılama', 'Kameradaki yapay zekâ çukuru buluyor, titreşim sensörü sarsıntıyı hissediyor. Görüntüdeki yüz ve plakalar cihazın içinde bulanıklaştırılıyor.'); }
+    if (story.step === 1 && d < 55 && ahead && story.t > 6) stepTo(2);
     if (story.step === 2){
       drawVib();
       const sp = is.p.clone().setY(.6).project(camera);
@@ -2500,12 +2540,7 @@ function storyFrame(dt){
         $('detL').textContent = `YOLO · çukur %${Math.round(72 + is.sev * 18)}`;
       } else $('det').style.display = 'none';
       if (d < 5 && !story.observed){ story.observed = true; observe(bus, is, true); story.pk = packets[packets.length - 1] || null; if (story.pk) story.pk.speed = .32; }
-      if (story.observed && story.st > 8 && !ahead){
-        $('det').style.display = 'none'; goStep(3);
-        $('js').innerHTML = '<b>Buluta giden tek şey bu not</b>' + esc(JSON.stringify(JSON.parse(is.last || '{}'), null, 1));
-        $('js').style.display = 'block';
-        cap('3 / 6 · Veri', `Görüntü cihazdan hiç çıkmıyor. Buluta MQTT ile giden tek şey ${is.last ? is.last.length : 300} baytlık, cihaz anahtarıyla imzalanmış bir not.`);
-      }
+      if (story.observed && story.st > 8 && !ahead) stepTo(3);
     }
     return;
   }
@@ -2516,24 +2551,12 @@ function storyFrame(dt){
     if (pk){
       const pp = pk.m.position, want = pp.clone().add(new THREE.Vector3(-26, 6, 26));
       camera.position.lerp(want, Math.min(1, dt * 3)); story.look.lerp(pp, Math.min(1, dt * 6)); camera.lookAt(story.look);
-    } else if (story.st > 7){
-      $('vib').style.display = 'none'; $('js').style.display = 'none';
-      webHL = is.id; webTab = 'komuta'; openWeb(false); story.web = true;
-      cap('4 / 6 · Web paneli', 'Not, Yolİzi web paneline düşüyor. Belediyedeki operatör yeni kaydı anında listede görüyor. Doğrulanınca aynı kayıt saha ekibinin telefonuna iş emri olarak gidecek.');
-      goStep(3.5);
-    }
+    } else if (story.st > 7) stepTo(3.5);
     return;
   }
   if (story.step === 3.5){
     story.mul = .6;
-    if (story.st > 10){
-      $('web').classList.add('mini');
-      goStep(4);
-      // aynı noktadan geçmesi için en yakın iki aracı yönlendir (gerçek geçişler, gerçek füzyon)
-      const e = is.e;
-      const cand = S.vehicles.filter(v => v !== bus && v.type !== 'crew' && !v.line).sort((a, b) => a.pos.distanceTo(is.p) - b.pos.distanceTo(is.p)).slice(0, 2);
-      for (const v of cand){ const from = v.path.length ? v.path[0] : v.node; const p1 = dijkstra(from, e.a); if (p1){ v.path = [...(v.path.length ? [from] : []), ...p1, e.b]; v.target = null; } }
-    }
+    if (story.st > 10) stepTo(4);
     return;
   }
   if (story.step === 4){
@@ -2543,7 +2566,7 @@ function storyFrame(dt){
     const p = Math.round(sigm(is.L) * 100);
     if (!is.conf) cap('5 / 6 · Doğrulama', `Tek bir görüntüye güvenmiyoruz. Aynı noktadan geçen her araç bir oy veriyor. Şu an ${is.passes}. geçiş, var olma olasılığı %${p}. Eşik %${Math.round(P.thr * 100)}.`);
     else if (!story.confT){ story.confT = story.st; cap('5 / 6 · Doğrulama', `${is.passes} geçişte doğrulandı (%${p}). Öncelik puanı hesaplandı ve iş emri onarım ekibine gönderildi.`); }
-    if ((story.confT && story.st - story.confT > 6.5) || story.st > 30){ goStep(5); document.body.classList.remove('story'); $('js').style.display = 'none'; if (story.web){ closeWeb(); story.web = false; } cap('6 / 6 · Bütün', 'Bütün filo aynı işi yapıyor. Parlayan her yol son iki saatte taranmış bir sokak, her ışık sütunu bir sorun. Belediye hepsini tek ekranda görüyor.'); }
+    if ((story.confT && story.st - story.confT > 6.5) || story.st > 30) stepTo(5);
     return;
   }
   if (story.step === 5){
