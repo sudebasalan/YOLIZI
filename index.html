@@ -285,7 +285,20 @@ body.night #wDet{background:#111925}
 #phoneBody .mapmini{height:90px;border-radius:9px;margin-top:8px;background:linear-gradient(135deg,rgba(var(--sf),.06),rgba(var(--sf),.12));position:relative;overflow:hidden}
 #phoneBody .mapmini i{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--cy);left:58%;top:42%;box-shadow:0 0 0 6px rgba(var(--acr),.25)}
 #phoneBody .mapmini s{position:absolute;left:0;right:0;top:50%;height:5px;background:rgba(var(--sf),.2);transform:rotate(-12deg)}
-#webBtn{width:100%;margin-top:6px}
+#webBtn{width:100%;margin-top:6px;position:relative}
+#webBtn .nb{position:absolute;right:10px;top:50%;transform:translateY(-50%);min-width:20px;height:20px;border-radius:10px;background:#e8532e;color:#fff;font:700 11px/20px 'Hanken Grotesk',sans-serif;padding:0 6px}
+#notes{position:fixed;left:calc(var(--sw) + 28px);bottom:104px;width:320px;display:flex;flex-direction:column-reverse;gap:8px;z-index:6;pointer-events:none}
+#notes .nt{pointer-events:auto;padding:10px 12px 10px 14px;border-radius:12px;border-left:4px solid var(--c,#e8532e);font-size:13px;line-height:1.35;animation:ntIn .35s ease-out;transition:opacity .5s}
+#notes .nt b{display:block;font-size:13.5px;margin-bottom:2px}#notes .nt span{color:var(--mut)}
+#notes .nt .ln{display:flex;gap:6px;margin-top:7px}#notes .nt button{font:600 12px 'Hanken Grotesk',sans-serif;padding:5px 9px;border-radius:8px}
+#notes .nt .src{display:inline-block;font:700 10px 'Hanken Grotesk',sans-serif;padding:1px 6px;border-radius:5px;margin-right:5px;vertical-align:1px;background:#e9eef5;color:#1d2330}#notes .nt .src.live{background:#3ddc97;color:#08321f}
+@keyframes ntIn{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+#wNotes{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:170px;overflow:auto}
+#wNotes li{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border-radius:9px;background:rgba(var(--sf),.04);border-left:3px solid var(--c);cursor:pointer;font-size:13px}
+#wNotes li.new{animation:wnew 1.6s ease-out}#wNotes li small{color:var(--mut);white-space:nowrap}#wNotes li div{flex:1}#wNotes li span{color:var(--mut)}
+@keyframes wnew{from{background:rgba(232,83,46,.28)}to{background:rgba(var(--sf),.04)}}
+.lvb{display:inline-block;font:700 10px 'Hanken Grotesk',sans-serif;padding:1px 6px;border-radius:5px;background:#3ddc97;color:#08321f;margin-left:6px;vertical-align:1px}
+#web .bell{font-size:12px;font-weight:700;color:#e8532e;margin-right:6px;white-space:nowrap}
 :root{--sw:324px}
 body.collapsed,body.story{--sw:0px}
 #side{top:12px;left:12px;bottom:12px;width:300px;display:flex;flex-direction:column;padding:12px 14px 10px;transition:transform .35s ease,opacity .6s;background:rgba(251,250,247,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -460,9 +473,10 @@ body.night .it.conf{background:#2a2214}body.night .it.crit{background:#2b1218;co
 <div id="card" class="ui glass"></div>
 <div id="hint" class="ui glass"><b>Sürükle, tıkla, keşfet.</b> Fareyle şehri döndür. Alttaki araçlardan bir sorun ekle ve araçların onu bulmasını izle.</div>
 <div id="toast" class="ui glass"></div>
+<div id="notes"></div>
 <div id="web" class="ui">
   <div class="win glass">
-    <div class="bar"><i></i><i></i><i></i><span class="url">https://panel.yolizi.app/<b id="webPath">komuta</b></span><span class="live">Canlı</span><button id="webX" aria-label="Paneli kapat">×</button></div>
+    <div class="bar"><i></i><i></i><i></i><span class="url">https://panel.yolizi.app/<b id="webPath">komuta</b></span><span class="bell" id="wBell"></span><span class="live">Canlı</span><button id="webX" aria-label="Paneli kapat">×</button></div>
     <div class="app"><nav id="wSide"><div class="org"><b>YOLİZİ Panel</b>Demo belediye hesabı</div><div id="wNav"></div><div class="foot">SİMÜLASYON verisi. Ekranlar gerçek üründe aynı API'den beslenir.</div></nav><main id="wMain"></main><aside id="wDet"></aside></div>
   </div>
   <div class="phone glass"><div class="notch"></div><div id="phoneBody"></div></div>
@@ -1155,15 +1169,27 @@ function observe(v, is, force){
     if (is.type === 'pothole') vib = .35 + R(-.15, .15);
   }
   const lrDet = Math.log(P.acc / Math.max(.02, P.fa)), lrMiss = Math.log((1 - P.acc) / (1 - Math.min(.9, P.fa)));
+  const disp = v.dispatch === is;
   if (!is.known){
-    if (!det) return;
+    if (!det){
+      if (disp){
+        bubble(is, `${v.id} geçti, göremedi`, false);
+        toast(`${v.id} noktadan geçti ama ${SHORT[is.type].toLowerCase()} kameraya takılmadı. Tek geçişe güvenilmez, ikinci geçiş için yeniden yönlendiriliyor.`);
+        notify({title: `${v.id} geçti, göremedi`, body: `${SHORT[is.type]} #${is.id} · kamera isabeti %${Math.round(P.acc * 100)}, ikinci geçiş için araç yeniden yönlendiriliyor`, col: '#7d8796'});
+        clearRoute(v); v.dispatch = null; v.path = [];
+        setTimeout(() => { if (S.issues.includes(is) && !is.known && !is.dispatchV) dispatchTo(is); }, 2500);
+      }
+      return;
+    }
     is.known = true; is.L = Math.log(.25 / .75); is.firstSeen = S.t;
     is.beacon.visible = true;
+    is.newNote = true;
   }
   is.passes++;
   if (det){ is.seen++; is.L += lrDet; } else is.L += lrMiss;
   if (vib != null && vib > 1.2) is.L += 0.7;           // titreşim ikinci kanıt
   if (vib != null) is.vib = vib;
+  if (disp && det){ clearRoute(v); v.dispatch = null; v.path = []; }
   is.L = clamp(is.L, -6, 9);
   (is.hl ||= []).push([S.t, det ? 1 : 0, sigm(is.L)]); if (is.hl.length > 30) is.hl.shift();
   bubble(is, det ? `${v.id} gördü · %${Math.round(sigm(is.L) * 100)}` : `${v.id} geçti, göremedi · %${Math.round(sigm(is.L) * 100)}`, det);
@@ -1172,6 +1198,12 @@ function observe(v, is, force){
     const r = send(v, is, det ? 'tespit' : 'gecis_gorulmedi', {g: sigm(is.L), vib});
     is.last = r.json;
     feed(`yolizi/sakarya/${v.id}/olay  ${ISS[is.type].ad.toLowerCase()} · ${det ? 'tespit' : 'görülmedi'} · p=${(sigm(is.L) * 100).toFixed(0)}%`, det ? '' : 'ok');
+    if (det && (disp || is.newNote)){
+      const pp = Math.round(sigm(is.L) * 100);
+      notify({title: `${v.id} ${SHORT[is.type].toLowerCase()} gördü · %${pp}`, body: `İmzalı mesaj buluta gitti (${r.json.length} B), web panelinde Komuta listesine eklendi · ${bolge(is.p)}`, col: hex(ISS[is.type].col), is}, disp);
+      if (disp){ burst(is.p, 0xe8532e, .7, 1.8); toast(`${v.id} ${SHORT[is.type].toLowerCase()} gördü (%${pp}). Kayıt web paneline düştü.`); }
+    }
+    is.newNote = false;
   } else {
     S.st.bytes += 96; // izleme listesi için kısa "geçtim, görmedim" mesajı
   }
@@ -1183,6 +1215,7 @@ function evaluate(is){
     is.conf = true; is.confAt = S.t; S.st.conf++;
     if (is.exists) S.st.delays.push(S.t - is.born);
     feed(`yolizi/sakarya/sorun/${is.id}  DOĞRULANDI · ${ISS[is.type].ad} · ${is.seen} geçişte`, 'am');
+    notify({title: `${SHORT[is.type]} #${is.id} doğrulandı`, body: `${is.seen} tespitle olasılık %${Math.round(p * 100)} · ${ISS[is.type].birim} için iş emri sırasına girdi`, col: '#ffb347', is, live: !!is.live}, !!is.live || !!is.user);
   }
   if (p < .12){
     if (is.conf && !is.exists){ S.st.fixed++; feed(`yolizi/sakarya/sorun/${is.id}  KAPANDI · onarım araç geçişiyle doğrulandı`, 'ok'); burst(is.p, 0x3ddc97); }
@@ -1274,6 +1307,34 @@ function feed(text, cls){
 }
 let toastT = 0;
 function toast(t){ const el = $('toast'); el.textContent = t; el.style.opacity = 1; toastT = 3.5; }
+/* ---------- bildirimler: cihazdan gelen her önemli kayıt web paneline düşer ---------- */
+const NOTES = []; let noteUnseen = 0, noteSeq = 0;
+function notify(n, card = true){
+  n.k = ++noteSeq; n.at = S.t; n.wall = Date.now(); NOTES.unshift(n); if (NOTES.length > 40) NOTES.pop();
+  if (!webOpen || $('web').classList.contains('mini')) noteUnseen++;
+  noteBadge();
+  if (card && !story.on){
+    const box = $('notes'), el = document.createElement('div');
+    el.className = 'nt glass'; el.style.setProperty('--c', n.col || '#e8532e');
+    el.innerHTML = `<b>${n.live ? '<span class="src live">GERÇEK TELEFON</span>' : '<span class="src">SİMÜLASYON</span>'}${esc(n.title)}</b><span>${esc(n.body || '')}</span>
+      <div class="ln">${n.is ? `<button data-np="${n.is.id}">Web panelinde aç</button><button data-nm="${n.is.id}">Haritada göster</button>` : '<button data-np="0">Web panelini aç</button>'}</div>`;
+    box.prepend(el); while (box.children.length > 3) box.lastChild.remove();
+    setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.remove(), 600); }, 9000);
+  }
+  if (webOpen) renderWeb();
+}
+function noteBadge(){
+  $('webBtn').innerHTML = (webOpen ? 'Web panelini kapat' : 'Web panelini aç') + (noteUnseen && !webOpen ? `<span class="nb">${noteUnseen}</span>` : '');
+}
+function panelTo(id){
+  webTab = 'komuta'; story.web = false; openWeb(false); noteUnseen = 0; noteBadge();
+  const is = S.issues.find(i => i.id === id); if (is){ webHL = id; if (is.type && !webFil.has(is.type)) webFil.add(is.type); openDetail(id); }
+}
+$('notes').addEventListener('click', e => {
+  const a = e.target.closest('[data-np]'), b = e.target.closest('[data-nm]');
+  if (a){ panelTo(+a.dataset.np); a.closest('.nt').remove(); }
+  if (b){ const is = S.issues.find(i => i.id === +b.dataset.nm); if (is){ fly = null; S.follow = null; focusOn(is.p); select('issue', is); } }
+});
 
 /* ---------- gece / gündüz ---------- */
 function nightness(){
@@ -1673,7 +1734,7 @@ el.addEventListener('pointerup', e => {
   if (tool === 'garbage'){ const c = addContainer(hit.e, hit.t, 1, rnd() < .5); c.fill = 1.05; is = addIssue('garbage', hit, {container: c}); c.ovfStart = S.t; }
   else if (tool === 'lamp'){ let best = null; for (const l of lamps){ if (l.broken) continue; const d = l.p.distanceTo(g); if (!best || d < best.d) best = {l, d}; } if (best) is = addIssue('lamp', {e: best.l.e, t: best.l.t}, {lamp: best.l}); if (!isNight()) toast('Lamba arızası yalnızca gece seferlerinde görülür, "Gece" ye geç'); }
   else is = addIssue(tool, hit, tool === 'pothole' ? {sev: .55} : {});
-  if (is){ burst(is.p, ISS[is.type].col, .8, 1); feed(`(simülasyon) yeni gerçek ${ISS[is.type].ad.toLowerCase()} eklendi, sistem henüz bilmiyor`, ''); dispatchTo(is); }
+  if (is){ is.user = true; burst(is.p, ISS[is.type].col, .8, 1); feed(`(simülasyon) yeni gerçek ${ISS[is.type].ad.toLowerCase()} eklendi, sistem henüz bilmiyor`, ''); dispatchTo(is); }
 });
 document.querySelectorAll('#tools button').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
 function setTool(t){ tool = t; document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); }
@@ -1850,8 +1911,8 @@ function hideHint(){ if (!hintShown) return; hintShown = false; $('hint').style.
 
 /* ---------- YOLİZİ web uygulaması (panel) ---------- */
 let webOpen = false, webTab = 'komuta', webHL = null, webMounted = null, webDet = null, webFil = new Set(Object.keys(ISS)), apiSel = 'sorunlar', apiRes = null;
-function openWeb(mini){ webOpen = true; $('web').classList.add('show'); $('web').classList.toggle('mini', !!mini); $('webBtn').textContent = 'Web panelini kapat'; renderWeb(); }
-function closeWeb(){ webOpen = false; $('web').classList.remove('show', 'mini'); $('webBtn').textContent = 'Web panelini aç'; }
+function openWeb(mini){ webOpen = true; $('web').classList.add('show'); $('web').classList.toggle('mini', !!mini); if (!mini) noteUnseen = 0; noteBadge(); renderWeb(); }
+function closeWeb(){ webOpen = false; $('web').classList.remove('show', 'mini'); noteBadge(); }
 const ago = t => { if (t == null || t < 0) return '–'; const m = Math.max(0, Math.round(S.t - t)); return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : Math.floor(m / 60) + ' sa önce'; };
 const BOLGE_XY = [['Serdivan', 40.7650, 30.3560], ['Adapazarı merkez', 40.7800, 30.4000], ['Erenler', 40.7560, 30.4250], ['Esentepe kampüs', 40.7430, 30.3330], ['Bahçelievler', 40.7600, 30.3750], ['Arabacıalanı', 40.7740, 30.3700]].map(([n, la, lo]) => [n, toXZ(la, lo)]);
 const bolge = p => BOLGE_XY.reduce((b, q) => q[1].distanceToSquared(p) < b[1].distanceToSquared(p) ? q : b)[0];
@@ -1901,6 +1962,7 @@ function mountWeb(){
   } else if (webTab === 'komuta'){
     h = `<div class="wh"><h2>Komuta</h2><span class="sub2">Bütün filodan gelen doğrulanmış kayıtlar, canlı</span></div>
     <div class="kp" id="wK"></div>
+    <section class="cd" style="margin-bottom:12px"><header><b>Cihazlardan son gelenler</b><span class="sub2">gerçek telefon ve simülasyon araçları · tıkla, detayı aç</span></header><ol id="wNotes"></ol></section>
     <div class="g2"><section class="cd"><header><b>Canlı harita</b><span class="chips" id="wFil">${Object.entries(ISS).map(([k, d]) => `<button data-f="${k}" style="--c:${hex(d.col)}">${esc(d.ad.split(' ').slice(-1)[0])}</button>`).join('')}</span></header><canvas id="wMap"></canvas>
     <div class="lg"><span><i style="background:${hex(STC.sus)}"></i>Şüpheli</span><span><i style="background:${hex(STC.conf)}"></i>Doğrulandı</span><span><i style="background:${hex(STC.crit)}"></i>Kritik</span><span><i class="sq" style="background:${hex(VT.bus.col)}"></i>Araç</span><span><i class="ln"></i>Son 2 saatte taranan yol</span></div></section>
     <section class="cd"><header><b>Öncelik sırası</b><span class="sub2">tıkla, detayı aç</span></header><ol class="pl" id="wPrio"></ol></section></div>`;
@@ -1931,6 +1993,7 @@ function mountWeb(){
 
 function renderWeb(){
   if (webMounted !== webTab) mountWeb();
+  { const lv = NOTES.filter(n => n.live && S.t - n.at < 60).length; $('wBell').textContent = lv ? `● ${lv} canlı kayıt` : ''; }
   const act = S.issues.filter(i => i.known && i.status !== 'fix');
   const openC = S.issues.filter(i => i.conf && i.status !== 'fix');
   $('wb-komuta').textContent = act.length || '';
@@ -1944,8 +2007,9 @@ function renderWeb(){
       <div><span>Kapsama, son 2 saat</span><b>${Math.round(coverage() * 100)}%</b>${spark(S.hist.map(x => x[0]))}</div>
       <div><span>Ort. tespit süresi</span><b>${del == null ? '–' : del < 60 ? Math.round(del) + ' dk' : (del / 60).toFixed(1) + ' sa'}</b><small>sorun oluşunca doğrulanana kadar</small></div>
       <div><span>Gönderilen veri</span><b>${fmtBytes(S.st.bytes)}</b><small>video olsaydı ${fmtBytes(vid)}</small></div>`;
+    $('wNotes').innerHTML = NOTES.length ? NOTES.slice(0, 12).map(n => `<li data-nid="${n.is ? n.is.id : ''}" class="${S.t - n.at < 3 ? 'new' : ''}" style="--c:${n.col || '#e8532e'}"><div><b>${esc(n.title)}</b>${n.live ? '<span class="lvb">GERÇEK TELEFON</span>' : ''}<br><span>${esc(n.body || '')}</span></div><small>${ago(n.at)}</small></li>`).join('') : '<li class="empty" style="--c:transparent">Henüz bildirim yok. Telefonu bağla ya da haritaya sorun koy.</li>';
     const rows = act.filter(i => webFil.has(i.type)).sort((a, b) => (b.id === webHL) - (a.id === webHL) || b.prio - a.prio).slice(0, 12);
-    $('wPrio').innerHTML = rows.length ? rows.map(i => { const p = sigm(i.L), dc = daysToCritical(i); return `<li data-id="${i.id}" class="${i.id === webHL || S.t - (i.firstSeen ?? -1e9) < 5 ? 'new' : ''}${webDet === i.id ? ' sel' : ''}"><i style="background:${hex(STC[i.status])}"></i><div><b>${esc(ISS[i.type].ad)}</b><span>#${i.id} · ${bolge(i.p)} · %${Math.round(p * 100)}${dc != null ? ` · kritiğe ${dc < 1 ? '<1' : Math.round(dc)} gün` : ''}</span></div><em>${Math.round(i.prio)}</em></li>`; }).join('') : '<li class="empty">Henüz kayıt yok, araçlar tarıyor…</li>';
+    $('wPrio').innerHTML = rows.length ? rows.map(i => { const p = sigm(i.L), dc = daysToCritical(i); return `<li data-id="${i.id}" class="${i.id === webHL || S.t - (i.firstSeen ?? -1e9) < 5 ? 'new' : ''}${webDet === i.id ? ' sel' : ''}"><i style="background:${hex(STC[i.status])}"></i><div><b>${esc(ISS[i.type].ad)}${i.live ? '<span class="lvb">GERÇEK TELEFON</span>' : ''}</b><span>#${i.id} · ${bolge(i.p)} · %${Math.round(p * 100)}${dc != null ? ` · kritiğe ${dc < 1 ? '<1' : Math.round(dc)} gün` : ''}</span></div><em>${Math.round(i.prio)}</em></li>`; }).join('') : '<li class="empty">Henüz kayıt yok, araçlar tarıyor…</li>';
   } else if (webTab === 'is'){
     const list = S.issues.filter(i => i.conf && i.type !== 'garbage' && webFil.has(i.type));
     const cols = [
@@ -1981,6 +2045,7 @@ function renderWeb(){
   } else if (webTab === 'cihaz'){
     const hh = s => parseInt(String(hash(s)).slice(-4), 16) || 0;
     $('wDv').innerHTML = `<table><thead><tr><th>Cihaz</th><th>Araç</th><th>Son mesaj</th><th>Olay</th><th>Veri</th><th>Sıcaklık*</th><th>Yazılım*</th><th>İmza</th></tr></thead><tbody>
+      ${[...LIVE.devs.values()].map(d => `<tr style="background:rgba(61,220,151,.1)"><td>📱 ${esc(d.id)}<span class="lvb">GERÇEK</span></td><td>${esc(LIVE.arac || '-')}</td><td>${Math.round((performance.now() - d.seen) / 1000)} sn önce</td><td>${d.n}</td><td>–</td><td>–</td><td>telefon</td><td style="color:#1f9d55">HMAC geçerli</td></tr>`).join('')}
       ${S.rogue.map(r => `<tr class="bad"><td>${esc(r.id)} (sahte)</td><td>bilinmiyor</td><td>${ago(r.lastMsg)}</td><td>${r.events}</td><td>${fmtBytes(r.bytes || 0)}</td><td>–</td><td>–</td><td>${P.sig ? 'Geçersiz · karantina' : 'Kontrol kapalı'}</td></tr>`).join('')}
       ${S.vehicles.map(v => `<tr><td>${esc(v.id)}</td><td>${esc(VT[v.type].ad)}</td><td>${ago(v.lastMsg)}</td><td>${v.events}</td><td>${fmtBytes(v.bytes || 0)}</td><td>${48 + hh(v.id) % 17}°C</td><td>v1.${2 + hh(v.id + 'f') % 2}.${hh(v.id + 'p') % 9}</td><td style="color:#1f9d55">Geçerli</td></tr>`).join('')}</tbody></table><p class="sub2">* Sıcaklık ve yazılım sürümü simülasyon değeridir. Diğer sütunlar gerçek mesaj sayaçlarından gelir.</p>`;
   } else if (webTab === 'api'){
@@ -2016,7 +2081,7 @@ function renderDetail(){
   if (!i){ d.innerHTML = '<button class="dx" data-dx>×</button><p class="sub2" style="margin-top:40px">Bu kayıt kapandı ya da yanlış alarm olarak elendi.</p>'; return; }
   const p = sigm(i.L), dc = daysToCritical(i), hl = i.hl || [], g = geo(i.p);
   const W = 290, H = 90, pts = hl.map(([, , q], k) => `${(14 + k / Math.max(1, hl.length - 1) * (W - 24)).toFixed(1)},${(H - 12 - q * (H - 22)).toFixed(1)}`).join(' ');
-  d.innerHTML = `<button class="dx" data-dx aria-label="Kapat">×</button><small>Kayıt #${i.id} · ${esc(ISS[i.type].birim)}</small><h3>${esc(ISS[i.type].ad)}</h3>${pill(i.status)}
+  d.innerHTML = `<button class="dx" data-dx aria-label="Kapat">×</button><small>Kayıt #${i.id} · ${esc(ISS[i.type].birim)}</small><h3>${esc(ISS[i.type].ad)}</h3>${pill(i.status)}${i.live ? `<p class="sub2" style="color:#1f9d55;font-weight:600;margin:6px 0">Kaynak: gerçek telefon (${esc(i.live)}), imzalı MQTT mesajı. Simülasyon değil.</p>` : ''}
     <div class="frame"><s class="rd"></s><s class="ln2"></s><span class="bx" style="--c:${hex(ISS[i.type].col)}">${esc(ISS[i.type].ad.split(' ').slice(-1)[0])} %${Math.round(p * 100)}</span><span class="blur" style="left:12%;top:18%;width:16%;height:30%"></span><span class="blur" style="right:10%;bottom:14%;width:22%;height:12%"></span><em>Cihazda anonimleştirildi · ham görüntü buluta çıkmaz</em></div>
     <dl><dt>Bölge</dt><dd>${bolge(i.p)}</dd><dt>Konum</dt><dd>${g[0]}, ${g[1]}</dd><dt>İlk tespit</dt><dd>${ago(i.firstSeen)}</dd><dt>Geçiş / görüldü</dt><dd>${i.passes} / ${i.seen}</dd><dt>Olasılık</dt><dd>%${(p * 100).toFixed(1)}</dd><dt>Öncelik puanı</dt><dd>${Math.round(i.prio)}</dd>${i.vib != null && i.type === 'pothole' ? `<dt>Son titreşim</dt><dd>${i.vib.toFixed(2)} g</dd>` : ''}${i.crew ? `<dt>Ekip</dt><dd>${esc(i.crew.id)}</dd>` : ''}</dl>
     <h5>Her geçişte olasılık</h5><svg viewBox="0 0 ${W} ${H}" class="ch"><line x1="14" x2="${W - 10}" y1="${(H - 12 - P.thr * (H - 22)).toFixed(1)}" y2="${(H - 12 - P.thr * (H - 22)).toFixed(1)}" stroke="var(--cy)" stroke-dasharray="4 4"/><text x="${W - 10}" y="${(H - 15 - P.thr * (H - 22)).toFixed(1)}" text-anchor="end">doğrulama eşiği</text>${hl.length > 1 ? `<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>` : ''}${hl.map(([, dd, q], k) => `<circle cx="${(14 + k / Math.max(1, hl.length - 1) * (W - 24)).toFixed(1)}" cy="${(H - 12 - q * (H - 22)).toFixed(1)}" r="3.5" fill="${dd ? 'var(--cy)' : '#9aa3ae'}"/>`).join('')}</svg>
@@ -2265,6 +2330,7 @@ $('web').addEventListener('click', e => {
   if (t.closest('[data-dx]')){ closeDetail(); renderWeb(); return; }
   const ep = t.closest('[data-ep]'); if (ep){ apiSel = ep.dataset.ep; apiRes = null; $('wResp').textContent = ''; $('wStat').textContent = "Gönder'e bas. Yanıt simülasyonun o anki durumundan üretilir."; $('wEps').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ep)); renderWeb(); return; }
   if (t.closest('#wSend')){ apiCall(); return; }
+  const nn = t.closest('[data-nid]'); if (nn){ if (nn.dataset.nid) openDetail(+nn.dataset.nid); return; }
   const li = t.closest('[data-id]'); if (li && !t.closest('#wDet')){ openDetail(+li.dataset.id); return; }
 });
 $('wMain').addEventListener('click', e => {
@@ -2499,7 +2565,7 @@ async function liveMsg(topic, txt){
   S.st.bytes += txt.length;
   const old = LIVE.devs.get(id);
   if (!good || (old && m.sayac <= old.last)){
-    S.st.blocked++; feed(`yolizi/${LIVE.oda}/${id}/olay  REDDEDİLDİ · ${good ? 'tekrar gönderim (sayaç eski)' : 'imza geçersiz, cihaz tanınmadı'}`, 'bad');
+    S.st.blocked++; notify({title: `Mesaj reddedildi (${id})`, body: good ? 'Tekrar gönderim: sayaç eski' : 'İmza geçersiz, cihaz tanınmadı. Panelde Cihazlar sekmesinde görünür.', col: '#ff4d6d', live: true}); feed(`yolizi/${LIVE.oda}/${id}/olay  REDDEDİLDİ · ${good ? 'tekrar gönderim (sayaç eski)' : 'imza geçersiz, cihaz tanınmadı'}`, 'bad');
     toast(`Sahte ya da tekrar edilen mesaj reddedildi (${id})`);
     packet(old ? old.pos : (Array.isArray(m.konum) ? toXZ(m.konum[0], m.konum[1]) : new THREE.Vector3()), 0xff4d6d, false); return;
   }
@@ -2536,6 +2602,7 @@ async function liveMsg(topic, txt){
   feed(`yolizi/sakarya/${veh ? veh.id : id}/olay  CANLI · ${what} · ${src} · imza doğru · %${Math.round(c * 100)} · ${txt.length} B`, 'ok');
   toast(veh ? `${veh.id} (gerçek telefon) ${what} gördü: ${src}, %${Math.round(c * 100)}` : `Gerçek telefondan ${what}: ${src}, %${Math.round(c * 100)}`);
   $('lvLast').textContent = `${veh ? veh.id : id} · ${what} · ${src} · %${Math.round(c * 100)}`;
+  notify({title: `${veh ? veh.id : id} ${what} gördü · %${Math.round(c * 100)}`, body: `${id} telefonundan imzalı MQTT mesajı (${src}, ${txt.length} B). Web panelinde Komuta'ya kayıt #${is.id} olarak düştü.`, col: '#3ddc97', is, live: true});
   if (!story.on){ fly = null; if (veh){ S.follow = veh; S.followZoom = true; } else { S.follow = null; focusOn(is.p); } select('issue', is); }
 }
 function liveStep(time){ for (const d of LIVE.devs.values()){ const k = (time * .8) % 1; d.ring.scale.setScalar(1 + k * 1.5); d.ring.material.opacity = .8 * (1 - k); d.tag.element.classList.toggle('off', performance.now() - d.seen > 25000); } }
@@ -2597,7 +2664,7 @@ buildWorld();
 setTimeout(() => { if (!reduced) startStory(); }, 700);
 $('loader').style.opacity = 0; setTimeout(() => $('loader').remove(), 900);
 frame();
-window.__yolizi = {S: () => S, P, setTime, startAttack, step, select};
+window.__yolizi = {S: () => S, P, setTime, startAttack, step, select, addIssue, dispatchTo, randRoad};
 }
 </script>
 </body>
