@@ -52,7 +52,7 @@
   <div class="card">
     <h3>Kamera · yapay zekâ <span id="fps" class="pill">-</span></h3>
     <div id="camWrap"><canvas id="cam"></canvas><div id="camTxt">Kamera kapalı</div><div id="big"></div><div class="kvkk" id="kvkk">Yüzler cihazda bulanıklaştırılır · görüntü dışarı çıkmaz</div></div>
-    <div class="row" style="margin-top:8px;font-size:13px"><span class="note" style="flex:1">Tanınanlar: <b style="color:#e8532e">çukur</b>, <b style="color:#2fbf7f">taşan çöp</b> (yapay zekâ) · <b style="color:#ffb347">silik çizgi</b> (görüntü işleme)</span><span class="pill" id="lineTxt">çizgi: -</span></div>
+    <div class="row" style="margin-top:8px;font-size:13px"><span class="note" style="flex:1">Tanınanlar: <b style="color:#e8532e">çukur</b>, <b style="color:#2fbf7f">taşan çöp</b> , <b style="color:#3b82f6">silik çizgi</b> (kendi eğittiğimiz yapay zekâ)</span><span class="pill" id="lineTxt">çizgi: -</span></div>
     <div class="row" style="margin-top:8px"><label style="flex:1">Ya da fotoğraf seç (kamera yoksa)<input type="file" id="pic" accept="image/*"></label></div>
   </div>
 
@@ -88,12 +88,12 @@
       <div style="display:grid;gap:10px;margin-top:10px">
         <div class="grid2"><label>Oda kodu<input type="text" id="oda" inputmode="numeric"></label><label>Cihaz adı<input type="text" id="dev"></label></div>
         <label>MQTT sunucusu (WebSocket)<input type="text" id="broker"></label>
-        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lineOn"> Silik çizgi kontrolü (görüntü işleme)</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lineOn"> Silik çizgi kontrolü</label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="camOn"> Kamerayı simülasyon ekranında göster (demo; yüzler bulanık küçük kareler)</label>
         <label>Kamera eşiği <b id="cThrV"></b><input type="range" id="cThr" min="0.2" max="0.9" step="0.05"></label>
         <label>Sarsıntı eşiği (g) <b id="vThrV"></b><input type="range" id="vThr" min="0.2" max="2" step="0.05"></label>
         <button id="save">Kaydet ve yeniden bağlan</button>
-        <p class="note">Model: YOLOv8n, iki sınıf (çukur, taşan çöp). 1.243 çukur fotoğrafı (MIT lisanslı) ve 1.700 çöp konteyneri fotoğrafıyla (Garbage Bin Status, CC BY 4.0) eğitildi, telefonda ONNX Runtime ile çalışır. Yüz bulanıklaştırma: MediaPipe yüz algılayıcı. İmza: HMAC-SHA256 (demo anahtarı oda koduna bağlı; üründe her cihaza ayrı anahtar).</p>
+        <p class="note">Model: takımın eğittiği YOLOv8s, üç sınıf (çukur, taşmış çöp, silinmiş çizgi). 9.756 fotoğrafla eğitildi (RDD2022, potholes_garbage, Garbage Bin Status), telefonda ONNX Runtime ile çalışır. Yüz bulanıklaştırma: MediaPipe yüz algılayıcı. İmza: HMAC-SHA256 (demo anahtarı oda koduna bağlı; üründe her cihaza ayrı anahtar).</p>
       </div>
     </details>
   </div>
@@ -108,7 +108,7 @@ const cfg = {
   dev: Q.get('cihaz') || LS('dev', 'telefon-' + Math.random().toString(36).slice(2, 6)),
   broker: Q.get('broker') || LS('broker', 'wss://broker.hivemq.com:8884/mqtt'),
   arac: Q.get('arac') || LS('arac', 'otobus-29-1'),
-  cThr: +LS('cThr', .45), vThr: +LS('vThr', .7), line: LS('line', '1') === '1', yayin: LS('yayin', '1') === '1'
+  cThr: +LS('cThr', .40), vThr: +LS('vThr', .7), line: LS('line', '1') === '1', yayin: LS('yayin', '1') === '1'
 };
 const ARACLAR = [["otobus-29-1", "Hat 29 · 1. araç · YENİ TERMİNAL - KAMPÜS", "Otobüs hatları"], ["otobus-29-2", "Hat 29 · 2. araç · YENİ TERMİNAL - KAMPÜS", "Otobüs hatları"], ["otobus-24k-1", "Hat 24K · 1. araç · KAMPÜS-KORUCUK", "Otobüs hatları"], ["otobus-24k-2", "Hat 24K · 2. araç · KAMPÜS-KORUCUK", "Otobüs hatları"], ["otobus-16k-1", "Hat 16K · 1. araç · K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS", "Otobüs hatları"], ["otobus-16k-2", "Hat 16K · 2. araç · K. TERMİNAL -KELEBEK KAVŞAĞI- SERDİVAN - KAMPÜS", "Otobüs hatları"], ["otobus-20a-1", "Hat 20A · 1. araç · SERDİVAN AVM- BEŞKÖPRÜ-KAMPÜS", "Otobüs hatları"], ["otobus-26-1", "Hat 26 · 1. araç · YENİ ATATÜRK STADYUMU- DEMOKRASİ MEYDANI-SERDİVAN HAST. - KAMPÜS", "Otobüs hatları"], ["otobus-19k-1", "Hat 19K · 1. araç · SAKARYAPARK - KAMPÜS", "Otobüs hatları"], ["otobus-19s-1", "Hat 19S · 1. araç · ORTA GARAJ - ÇARK - SİVRİTEPE", "Otobüs hatları"], ["otobus-4-1", "Hat 4 · 1. araç · KAMPÜS - SAKARYAPARK", "Otobüs hatları"], ["otobus-2-1", "Hat 2 · 1. araç · ORTA GARAJ - HIZIR İLYAS", "Otobüs hatları"], ["otobus-15-1", "Hat 15 · 1. araç · ATATÜRK STADYUMU - KAMPÜS", "Otobüs hatları"], ["otobus-27-1", "Hat 27 · 1. araç · O. GARAJ - ATSO - KAMPÜS", "Otobüs hatları"], ["otobus-17-1", "Hat 17 · 1. araç · GÜNEŞLER - ADATIP - ŞİMŞEK EVLER", "Otobüs hatları"], ["otobus-14-1", "Hat 14 · 1. araç · ORTA GARAJ - LOJMANLAR - YAZLIK", "Otobüs hatları"], ["otobus-6-1", "Hat 6 · 1. araç · O.GARAJ - OTUZİKİEVLER - BEŞKÖPRÜ - KAMPÜS", "Otobüs hatları"], ["otobus-12-1", "Hat 12 · 1. araç · YAZLIK - KAMPÜS - ESENTEPE", "Otobüs hatları"], ["otobus-18-1", "Hat 18 · 1. araç · ZİRAİ ALETLER - ADATIP - YILDIZ", "Otobüs hatları"], ["otobus-7-1", "Hat 7 · 1. araç · D. MEYDANI - YILDIZTEPE - Y. TERMİNAL", "Otobüs hatları"], ["otobus-m1-1", "Hat M1 · 1. araç · GAR MEYDANI - KORUCUK", "Otobüs hatları"], ["cop-1", "Çöp kamyonu 1", "Diğer belediye araçları"], ["cop-2", "Çöp kamyonu 2", "Diğer belediye araçları"], ["zabita-1", "Zabıta 1", "Diğer belediye araçları"], ["zabita-2", "Zabıta 2", "Diğer belediye araçları"], ["ekip-1", "Onarım ekibi 1", "Diğer belediye araçları"]];
 function fillArac(){
@@ -121,7 +121,7 @@ function fillArac(){
 const BB = {w: 30.322, e: 30.442, s: 40.736, n: 40.792};              // 3D şehrin kapsadığı alan
 const FALLBACK = {lat: 40.74215, lon: 30.33080};                       // SAÜ Esentepe (etkinlik yeri)
 const MODEL_URL = Q.get('model') || 'model/yolizi.onnx';
-const IMG = 320;
+const IMG = 416;   // modelin girdi boyu
 function fillCfg(){ $('oda').value = cfg.oda; $('dev').value = cfg.dev; $('broker').value = cfg.broker; $('cThr').value = cfg.cThr; $('vThr').value = cfg.vThr; $('lineOn').checked = cfg.line; $('camOn').checked = cfg.yayin; kvkkTxt(); $('cThrV').textContent = '%' + Math.round(cfg.cThr * 100); $('vThrV').textContent = cfg.vThr.toFixed(2); $('kvDev').textContent = cfg.dev; $('kvOda').textContent = cfg.oda; fillArac(); const A = ARACLAR.find(a => a[0] === cfg.arac); $('kvArac').textContent = A ? A[1] : (cfg.arac || 'yok (GPS konumu kullanılır)'); }
 fillCfg();
 function kvkkTxt(){ $('kvkk').textContent = cfg.yayin ? 'Yüzler cihazda bulanıklaştırılır · demo: bu görüntü simülasyon ekranına da gider' : 'Yüzler cihazda bulanıklaştırılır · görüntü dışarı çıkmaz'; }
@@ -206,8 +206,7 @@ async function loadModel(){
   if (!window.ort) await loadScript('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js');
   ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
   ort.env.wasm.numThreads = 1;
-  try { session = await ort.InferenceSession.create(MODEL_URL, {executionProviders: ['wasm']}); }
-  catch (e) { session = await ort.InferenceSession.create('model/cukur.onnx', {executionProviders: ['wasm']}); log('İki sınıflı model bulunamadı, yalnız çukur modeli yüklendi', 'am'); }
+  session = await ort.InferenceSession.create(MODEL_URL, {executionProviders: ['wasm']});
 }
 async function loadFaces(){
   try {
@@ -239,8 +238,10 @@ async function infer(src, sw, sh){
    Görüntünün alt-orta bölgesinde (yolun olduğu yer) her satırda çevresinden parlak, ince bir şerit arar,
    şeridin satırdan satıra sürekli olup olmadığına ve asfalta göre ne kadar parlak olduğuna (kontrast) bakar.
    Çizgi var ama kontrastı düşükse "silik" der. */
-const CLS = [{ad: 'çukur', tur: 'pothole', col: '#e8532e'}, {ad: 'taşan çöp', tur: 'garbage', col: '#2fbf7f'}];
-let lineSt = null, lineStreak = 0, garbStreak = 0, lastAuto = {};
+// Sıra modelin sınıf sırasıdır: 0 çukur, 1 taşmış çöp, 2 silinmiş çizgi. min: o tür için en düşük güven
+const CLS = [{ad: 'çukur', tur: 'pothole', col: '#e8532e', min: 0}, {ad: 'taşan çöp', tur: 'garbage', col: '#2fbf7f', min: 0}, {ad: 'silik çizgi', tur: 'line', col: '#3b82f6', min: 0}];
+const gecer = b => b.c >= Math.max(cfg.cThr, (CLS[b.k] || CLS[0]).min);
+let lineSt = null, lineStreak = 0, cizStreak = 0, garbStreak = 0, lastAuto = {};
 function lineScore(d, ox, oy, nw, nh, sc){
   const W = IMG, y0 = Math.round(oy + nh * .55), y1 = Math.round(oy + nh * .97), x0 = Math.round(ox + nw * .08), x1 = Math.round(ox + nw * .92), H = 12, B = 2;
   const rows = [], g = new Float32Array(W), sm = new Float32Array(W), cs = new Float32Array(W + 1), rd = new Float32Array(W);
@@ -298,13 +299,13 @@ function draw(src, sw, sh){
     for (const q of lineSt.pts) x.fillRect(ox + q.x * s - 2, oy + q.y * s - 2, 4, 4);
   }
   for (const b of dets){
-    const C = CLS[b.k] || CLS[0], ok = b.c >= cfg.cThr; x.lineWidth = 3; x.strokeStyle = ok ? C.col : 'rgba(255,179,71,.7)';
+    const C = CLS[b.k] || CLS[0], ok = gecer(b); x.lineWidth = 3; x.strokeStyle = ok ? C.col : 'rgba(255,179,71,.7)';
     x.strokeRect(ox + b.x * s, oy + b.y * s, b.w * s, b.h * s);
     x.fillStyle = ok ? C.col : 'rgba(255,179,71,.85)'; x.font = '700 13px system-ui';
     const t = C.ad + ' %' + Math.round(b.c * 100); x.fillRect(ox + b.x * s, oy + b.y * s - 20, x.measureText(t).width + 10, 20); x.fillStyle = '#fff'; x.fillText(t, ox + b.x * s + 5, oy + b.y * s - 6);
   }
   const best = dets[0], C = best && (CLS[best.k] || CLS[0]);
-  $('big').textContent = best ? C.ad + ' %' + Math.round(best.c * 100) : 'sorun yok'; $('big').style.background = best && best.c >= cfg.cThr ? C.col : 'rgba(0,0,0,.5)';
+  $('big').textContent = best ? C.ad + ' %' + Math.round(best.c * 100) : 'sorun yok'; $('big').style.background = best && gecer(best) ? C.col : 'rgba(0,0,0,.5)';
   if (lineSt && cfg.line){ $('lineTxt').textContent = lineSt.durum + (lineSt.var && lineSt.road ? ' · netlik %' + lineSt.netlik : ''); $('lineTxt').className = 'pill ' + (lineSt.durum === 'silik çizgi' ? 'am' : lineSt.durum === 'çizgi net' ? 'ok' : ''); }
 }
 async function analyse(src, sw, sh){
@@ -312,10 +313,12 @@ async function analyse(src, sw, sh){
   try {
     dets = await infer(src, sw, sh);
     if (faceDet && faceDet !== 'blurall'){ try { faces = faceDet.detect(src).detections.map(d => ({x: d.boundingBox.originX, y: d.boundingBox.originY, w: d.boundingBox.width, h: d.boundingBox.height})); } catch (e) {} }
-    const pot = dets.find(b => b.k === 0), gar = dets.find(b => b.k === 1);
-    if (pot && pot.c >= cfg.cThr){ camStreak++; lastCam = {c: pot.c, t: performance.now()}; if (camStreak >= 2) trigger('kamera', pot.c, null); } else camStreak = 0;
-    if (gar && gar.c >= cfg.cThr){ if (++garbStreak >= 2) autoSend('garbage', gar.c); } else garbStreak = 0;
-    if (cfg.line && lineSt && lineSt.durum === 'silik çizgi'){ if (++lineStreak >= 4) autoSend('line', lineSt.guven); } else lineStreak = 0;
+    const pot = dets.find(b => b.k === 0), gar = dets.find(b => b.k === 1), ciz = dets.find(b => b.k === 2);
+    if (pot && gecer(pot)){ camStreak++; lastCam = {c: pot.c, t: performance.now()}; if (camStreak >= 2) trigger('kamera', pot.c, null); } else camStreak = 0;
+    if (gar && gecer(gar)){ if (++garbStreak >= 2) autoSend('garbage', gar.c); } else garbStreak = 0;
+    // Çizgi: önce eğitilmiş model, o görmezse kural tabanlı kontrast ölçümü
+    if (cfg.line && ciz && gecer(ciz)){ if (++cizStreak >= 2) autoSend('line', ciz.c, 'kamera'); } else cizStreak = 0;
+    if (cfg.line && !ciz && lineSt && lineSt.durum === 'silik çizgi'){ if (++lineStreak >= 4) autoSend('line', lineSt.guven, 'kamera-goruntu-isleme'); } else lineStreak = 0;
     fpsN++; const now = performance.now(); if (now - fpsT > 2000){ $('fps').textContent = (fpsN * 1000 / (now - fpsT)).toFixed(1) + ' kare/sn'; fpsN = 0; fpsT = now; }
   } catch (e) { console.error(e); log('Model hatası: ' + e.message, 'bad'); }
   busy = false;
@@ -330,7 +333,7 @@ $('pic').onchange = async e => {
   if (!session){ $('camTxt').textContent = 'Model yükleniyor…'; await loadModel(); if (!faceDet) await loadFaces(); }
   const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
   if (video){ video.srcObject?.getTracks().forEach(t => t.stop()); video = null; }
-  $('camTxt').style.display = 'none'; camStreak = 1; garbStreak = 1; lineStreak = 3;
+  $('camTxt').style.display = 'none'; camStreak = 1; garbStreak = 1; cizStreak = 1; lineStreak = 3;
   dets = []; draw(im, im.naturalWidth, im.naturalHeight);
   busy = false; await analyse(im, im.naturalWidth, im.naturalHeight); draw(im, im.naturalWidth, im.naturalHeight);
 };
@@ -345,10 +348,10 @@ function trigger(kind, camC, vibG){
   pending = {cam: kind === 'kamera' ? camC : (now - lastCam.t < 2500 ? lastCam.c : null), vib: kind === 'titresim' ? vibG : (now - vibPeakT < 2500 && vibPeak >= cfg.vThr ? vibPeak : null)};
   setTimeout(flush, 1200);
 }
-function autoSend(tur, c){
+function autoSend(tur, c, kaynak = 'kamera'){
   const now = performance.now(); if (now - (lastAuto[tur] || -1e9) < 8000) return;
-  lastAuto[tur] = now; garbStreak = lineStreak = 0;
-  publish(tur, tur === 'line' ? 'kamera-goruntu-isleme' : 'kamera', c, c, null);
+  lastAuto[tur] = now; garbStreak = lineStreak = cizStreak = 0;
+  publish(tur, kaynak, c, c, null);
 }
 async function flush(){
   const p = pending; pending = null; lastSend = performance.now(); camStreak = 0;
