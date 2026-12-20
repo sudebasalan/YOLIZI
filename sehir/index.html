@@ -1052,11 +1052,11 @@ function lineMove(v, stp, dt){
   let dy = yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt * 8);
 }
 // otobüsün güzergâhı üzerinde, önündeki dist birimlik noktaya en yakın ana yol konumu
-function lineAhead(v, dist, minLen = 0, strict = false){
+function lineAhead(v, dist, minLen = 0, strict = false, withAt = false){
   const L = v.line, T = L.len;
   for (let extra = 0; extra < (strict ? T * 2 : 16); extra += 4){
     const q = linePos(L, ((v.lu || 0) + dist + extra) % (2 * T)), P0 = L.lp[q.back ? q.k + 1 : q.k];
-    if (P0.e && P0.e.len > minLen){ const e = P0.e, t = clamp(_v.set(q.x - nodes[e.a].p.x, 0, q.z - nodes[e.a].p.z).dot(e.dir) / e.len, .06, .94), p = roadPoint(e, t); if (p.distanceTo(_v.set(q.x, 0, q.z)) < 8) return {e, t, p, d: 0}; }
+    if (P0.e && P0.e.len > minLen){ const e = P0.e, t = clamp(_v.set(q.x - nodes[e.a].p.x, 0, q.z - nodes[e.a].p.z).dot(e.dir) / e.len, .06, .94), p = roadPoint(e, t); if (p.distanceTo(_v.set(q.x, 0, q.z)) < 8) return withAt ? {e, t, p, at: new THREE.Vector3(q.x, 0, q.z), d: 0} : {e, t, p, d: 0}; }
   }
   if (strict) return null;
   // güzergâh burada ara sokakta: sorun tam otobüsün önüne konur, en yakın ana yol kenarına bağlanır
@@ -2442,7 +2442,7 @@ function drawVib(){
   vx.fillStyle = '#93a1b5'; vx.font = '600 13px Hanken Grotesk, sans-serif'; vx.fillText('Titreşim sensörü (g)', 12, 20);
   const y = g => h - 10 - g / 2.6 * (h - 36);
   vx.setLineDash([4, 4]); vx.strokeStyle = 'rgba(255,179,71,.7)'; vx.beginPath(); vx.moveTo(10, y(1.2)); vx.lineTo(w - 10, y(1.2)); vx.stroke(); vx.setLineDash([]);
-  vx.fillStyle = '#ffb347'; vx.fillText('eşik', w - 80, y(1.2) - 5);
+  vx.fillStyle = '#ffb347'; vx.fillText('eşik 1.2 g', w - 80, y(1.2) - 5);
   vx.strokeStyle = '#e8532e'; vx.lineWidth = 2; vx.beginPath();
   story.vib.forEach((g, k) => { const px = 10 + k / 119 * (w - 20); k ? vx.lineTo(px, y(g)) : vx.moveTo(px, y(g)); }); vx.stroke();
 }
@@ -2451,14 +2451,15 @@ function startStory(){
   closeCard(); S.follow = null; fly = null;
   const bus = S.vehicles.find(v => v.type === 'bus'); if (!bus) return;
   let e = null;
-  if (bus.line){ const a = lineAhead(bus, 75, 5, true); if (a) e = a.e; }
+  let at = null;
+  if (bus.line){ const a = lineAhead(bus, 75, 5, true, true); if (a){ e = a.e; at = a; } }   // çukur tam otobüsün güzergâh çizgisine konur (yoksa otobüs yanından geçip görmeyebilir)
   for (let k = 0; k < 10 && !e && !bus.line; k++){
     if (k) plan(bus);
     let acc = 0, prevN = bus.node;
     for (const nx of bus.path){ const ee = edgeBetween(prevN, nx); prevN = nx; if (!ee) break; acc += ee.len; if (acc > 70 && ee.len > 5){ e = ee; break; } }
   }
   if (!e) return;
-  const is = addIssue('pothole', {e, t: .55}, {sev: .7});
+  const is = addIssue('pothole', at || {e, t: .55}, {sev: .7});
   S.pass.set(bus.id + '|' + is.id, 1e12);
   Object.assign(story, {on: true, step: 1, t: 0, st: 0, mul: 1.2, bus, is, pk: null, vib: [], look: null, observed: false, helpers: false});
   document.body.classList.add('story'); $('cap').classList.add('show'); controls.enabled = false; hideHint();
