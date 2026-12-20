@@ -10,11 +10,13 @@ Takım: **3 FAZ**: Arif Çağatay Coşkun (kaptan, Backend / AI), Sude Başalan 
 
 ## Canlı demo (kurulum gerekmez)
 
-| Ne | Adres |
-|---|---|
-| **3D Sakarya simülasyonu** (asıl demo) | https://sudebasalan.github.io/YOLIZI/ |
-| Telefon cihaz sayfası (kamera + model + titreşim + GPS) | https://sudebasalan.github.io/YOLIZI/cihaz/ |
-| Tanıtım sitesi ve video | https://sudebasalan.github.io/YOLIZI/tanitim/ |
+**Buradan başlayın:** https://sudebasalan.github.io/YOLIZI/tanitim/
+
+| Sıra | Ne | Adres |
+|---|---|---|
+| 1 | **Tanıtım sitesi ve video** (canlı demo girişi; “Simülasyonu aç” düğmesi 2. adrese götürür) | https://sudebasalan.github.io/YOLIZI/tanitim/ |
+| 2 | **3D Sakarya simülasyonu** ve web paneli | https://sudebasalan.github.io/YOLIZI/ |
+| 3 | Telefon cihaz sayfası (kamera + model + titreşim + GPS; simülasyondaki karekodla açılır) | https://sudebasalan.github.io/YOLIZI/cihaz/ |
 
 - Simülasyon tek dosyadır (`index.html`) ve internetsiz de açılır. Sol paneldeki **Canlı cihaz › Telefonu bağla** bir karekod gösterir; telefon okutunca `cihaz/` sayfası açılır ve bulduğu sorun HMAC-SHA256 imzalı MQTT mesajıyla simülasyona düşer. Ayrıntılar: [KURULUM.md](KURULUM.md).
 - Telefon sayfasındaki model, takımın eğittiği YOLOv8s'nin 416 piksellik kopyasıdır (`cihaz/model/yolizi.onnx`; çukur, taşmış çöp, silinmiş çizgi) ve tarayıcıda ONNX Runtime Web ile çalışır. Görüntü telefondan çıkmaz.
